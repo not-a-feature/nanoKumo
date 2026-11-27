@@ -1,0 +1,18 @@
+{
+  "medium": {
+    "absent_class_max_prob": 0.0,
+    "pruned_grad_max_diff": 4.172325134277344e-07,
+    "pruned_logit_max_diff": 1.6391277313232422e-07,
+    "query_batch_max_diff": 1.1920928955078125e-07,
+    "query_nan_isolation_max_diff": 0.0,
+    "query_perm_max_diff": 0.0
+  },
+  "small": {
+    "absent_class_max_prob": 0.0,
+    "pruned_grad_max_diff": 1.4901161193847656e-07,
+    "pruned_logit_max_diff": 1.1920928955078125e-07,
+    "query_batch_max_diff": 5.960464477539063e-08,
+    "query_nan_isolation_max_diff": 0.0,
+    "query_perm_max_diff": 0.0
+  }
+}

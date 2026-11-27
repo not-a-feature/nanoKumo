@@ -1,0 +1,481 @@
+{
+  "eval_seed": 0,
+  "fold": 0,
+  "folds": [
+    {
+      "dataset": "Amazon_employee_access",
+      "features": 9,
+      "file": "363613.npz",
+      "n_classes": 2,
+      "official_train_rows": 21846,
+      "query_rows": 10923,
+      "sha256": "8d2136418652a9a3f011d750dfea595ea4f40a2426c18a1e18091494fd57cc5f",
+      "support_rows": 512,
+      "task_id": 363613
+    },
+    {
+      "dataset": "anneal",
+      "features": 38,
+      "file": "363614.npz",
+      "n_classes": 5,
+      "official_train_rows": 598,
+      "query_rows": 300,
+      "sha256": "a2214871a9781931cd5f22e090dbaba6b6c4027fe885b4de5d725a0c6946eb10",
+      "support_rows": 512,
+      "task_id": 363614
+    },
+    {
+      "dataset": "APSFailure",
+      "features": 170,
+      "file": "363616.npz",
+      "n_classes": 2,
+      "official_train_rows": 50666,
+      "query_rows": 25334,
+      "sha256": "69ea1a36ab5c871a9051054546e8611409ab47e09f47da1db4d002851c455acb",
+      "support_rows": 512,
+      "task_id": 363616
+    },
+    {
+      "dataset": "bank-marketing",
+      "features": 13,
+      "file": "363618.npz",
+      "n_classes": 2,
+      "official_train_rows": 30140,
+      "query_rows": 15071,
+      "sha256": "26cb2bd6c1658aaeab52d46a915a5ac5e245595a7c4a5b83269f0c22dc1f91e8",
+      "support_rows": 512,
+      "task_id": 363618
+    },
+    {
+      "dataset": "Bank_Customer_Churn",
+      "features": 10,
+      "file": "363619.npz",
+      "n_classes": 2,
+      "official_train_rows": 6666,
+      "query_rows": 3334,
+      "sha256": "57e2c72ee7aab08e68a1602b7fa80721d777b49f127c119403e1af066f7b6684",
+      "support_rows": 512,
+      "task_id": 363619
+    },
+    {
+      "dataset": "Bioresponse",
+      "features": 1776,
+      "file": "363620.npz",
+      "n_classes": 2,
+      "official_train_rows": 2500,
+      "query_rows": 1251,
+      "sha256": "54cb05a4e886e3a57d6882d2acc33e07cb964f1e3ea79342fe185ab5f35b2d86",
+      "support_rows": 512,
+      "task_id": 363620
+    },
+    {
+      "dataset": "blood-transfusion-service-center",
+      "features": 4,
+      "file": "363621.npz",
+      "n_classes": 2,
+      "official_train_rows": 498,
+      "query_rows": 250,
+      "sha256": "96691e903adf1d3e9a158bca2ef7c22d2c35c1b1d0fcdf7baf8ad1fbb20488e3",
+      "support_rows": 498,
+      "task_id": 363621
+    },
+    {
+      "dataset": "churn",
+      "features": 19,
+      "file": "363623.npz",
+      "n_classes": 2,
+      "official_train_rows": 3333,
+      "query_rows": 1667,
+      "sha256": "41aef345b3a30a4e9450fee38df7671a8b30738d83eb39aa76b126ad7d5565d8",
+      "support_rows": 512,
+      "task_id": 363623
+    },
+    {
+      "dataset": "coil2000_insurance_policies",
+      "features": 85,
+      "file": "363624.npz",
+      "n_classes": 2,
+      "official_train_rows": 6548,
+      "query_rows": 3274,
+      "sha256": "6da5b866e3829ab3256e61f151e4e0c84aa7ce9b27170effea6aca9eff4f6320",
+      "support_rows": 512,
+      "task_id": 363624
+    },
+    {
+      "dataset": "credit-g",
+      "features": 20,
+      "file": "363626.npz",
+      "n_classes": 2,
+      "official_train_rows": 666,
+      "query_rows": 334,
+      "sha256": "4956143d86849e7108046950bcab1e8723b1d18314c7919401ce473c92b9a705",
+      "support_rows": 512,
+      "task_id": 363626
+    },
+    {
+      "dataset": "credit_card_clients_default",
+      "features": 23,
+      "file": "363627.npz",
+      "n_classes": 2,
+      "official_train_rows": 20000,
+      "query_rows": 10000,
+      "sha256": "45f6c2c2b36b814b6bef8554e4982ba2a8b83fe36baf3c60ff32344d1bfd21c5",
+      "support_rows": 512,
+      "task_id": 363627
+    },
+    {
+      "dataset": "customer_satisfaction_in_airline",
+      "features": 21,
+      "file": "363628.npz",
+      "n_classes": 2,
+      "official_train_rows": 86586,
+      "query_rows": 43294,
+      "sha256": "f88c23426b45f97bda5454a4513182053d44540c44315f96854d7981aa056d4d",
+      "support_rows": 512,
+      "task_id": 363628
+    },
+    {
+      "dataset": "diabetes",
+      "features": 8,
+      "file": "363629.npz",
+      "n_classes": 2,
+      "official_train_rows": 512,
+      "query_rows": 256,
+      "sha256": "80ae324c3b2276a393247d685ae26c0372f29e5bfa7308a84151d60f2df676db",
+      "support_rows": 512,
+      "task_id": 363629
+    },
+    {
+      "dataset": "Diabetes130US",
+      "features": 47,
+      "file": "363630.npz",
+      "n_classes": 2,
+      "official_train_rows": 47678,
+      "query_rows": 23840,
+      "sha256": "b3ae7c4409e31693ab23ef21d23b276eaa9ac965235ee14576490e11cb4c8876",
+      "support_rows": 512,
+      "task_id": 363630
+    },
+    {
+      "dataset": "E-CommereShippingData",
+      "features": 10,
+      "file": "363632.npz",
+      "n_classes": 2,
+      "official_train_rows": 7332,
+      "query_rows": 3667,
+      "sha256": "d52d86c94d0d5a02bfc7f2d838a9a8c500359318da5b0d9b0aa4361d0b00fb08",
+      "support_rows": 512,
+      "task_id": 363632
+    },
+    {
+      "dataset": "Fitness_Club",
+      "features": 6,
+      "file": "363671.npz",
+      "n_classes": 2,
+      "official_train_rows": 1000,
+      "query_rows": 500,
+      "sha256": "366414b404f737b1a985db3a8b4b2c94520abb7853f7b40648a1493b25e64015",
+      "support_rows": 512,
+      "task_id": 363671
+    },
+    {
+      "dataset": "GiveMeSomeCredit",
+      "features": 10,
+      "file": "363673.npz",
+      "n_classes": 2,
+      "official_train_rows": 100000,
+      "query_rows": 50000,
+      "sha256": "85d2f1ab2c13f87c709d3904a9ffdc2eb3ed77508937a278e2e319ccbd537426",
+      "support_rows": 512,
+      "task_id": 363673
+    },
+    {
+      "dataset": "hazelnut-spread-contaminant-detection",
+      "features": 30,
+      "file": "363674.npz",
+      "n_classes": 2,
+      "official_train_rows": 1600,
+      "query_rows": 800,
+      "sha256": "73903d132314b45726e46a8fe7f44b0d66a71da019fc98c84cbcb8a06e4e83db",
+      "support_rows": 512,
+      "task_id": 363674
+    },
+    {
+      "dataset": "heloc",
+      "features": 23,
+      "file": "363676.npz",
+      "n_classes": 2,
+      "official_train_rows": 6972,
+      "query_rows": 3487,
+      "sha256": "3d9dd847fd640d5d2c2b67f21d898916071144db9f2e1eaa2a80b080236ff779",
+      "support_rows": 512,
+      "task_id": 363676
+    },
+    {
+      "dataset": "hiva_agnostic",
+      "features": 1617,
+      "file": "363677.npz",
+      "n_classes": 3,
+      "official_train_rows": 2563,
+      "query_rows": 1282,
+      "sha256": "8adadb85749b66383f088b8b7d2957fe8de5f5a3471f4e5f10fae543d142edc3",
+      "support_rows": 512,
+      "task_id": 363677
+    },
+    {
+      "dataset": "HR_Analytics_Job_Change_of_Data_Scientists",
+      "features": 12,
+      "file": "363679.npz",
+      "n_classes": 2,
+      "official_train_rows": 12772,
+      "query_rows": 6386,
+      "sha256": "f61f9c1b60de180b2f32ab91a14b5707efad38365b4d32d9877f3058ea93cb0c",
+      "support_rows": 512,
+      "task_id": 363679
+    },
+    {
+      "dataset": "in_vehicle_coupon_recommendation",
+      "features": 24,
+      "file": "363681.npz",
+      "n_classes": 2,
+      "official_train_rows": 8456,
+      "query_rows": 4228,
+      "sha256": "69216ca973e447ce1186a8593b1ff63c7ff6ac4202a3bacd62db6ba7a5ab2918",
+      "support_rows": 512,
+      "task_id": 363681
+    },
+    {
+      "dataset": "Is-this-a-good-customer",
+      "features": 13,
+      "file": "363682.npz",
+      "n_classes": 2,
+      "official_train_rows": 1148,
+      "query_rows": 575,
+      "sha256": "413579f2f73110e982757faa39ad8311a7ae6a7ddb8879ff5b37d26cf7c3508e",
+      "support_rows": 512,
+      "task_id": 363682
+    },
+    {
+      "dataset": "kddcup09_appetency",
+      "features": 212,
+      "file": "363683.npz",
+      "n_classes": 2,
+      "official_train_rows": 33333,
+      "query_rows": 16667,
+      "sha256": "798b59e9e18efb2be55eda96e6f494da91b0759919b9fdcb61e9442f0a2694c8",
+      "support_rows": 512,
+      "task_id": 363683
+    },
+    {
+      "dataset": "Marketing_Campaign",
+      "features": 25,
+      "file": "363684.npz",
+      "n_classes": 2,
+      "official_train_rows": 1493,
+      "query_rows": 747,
+      "sha256": "42afb69c11ada192a70d1c84e809345c992fe0559af410c557e193df09ce73d4",
+      "support_rows": 512,
+      "task_id": 363684
+    },
+    {
+      "dataset": "maternal_health_risk",
+      "features": 6,
+      "file": "363685.npz",
+      "n_classes": 3,
+      "official_train_rows": 676,
+      "query_rows": 338,
+      "sha256": "499e45d8be3acd0a1163798ac5ad94a514f6fca900cfbdf444ff41cab0aa8266",
+      "support_rows": 512,
+      "task_id": 363685
+    },
+    {
+      "dataset": "NATICUSdroid",
+      "features": 86,
+      "file": "363689.npz",
+      "n_classes": 2,
+      "official_train_rows": 4994,
+      "query_rows": 2497,
+      "sha256": "3b284c9cfba206327a77fe4a0e615e522e6fb92a254d17987fd3f6bd80d8598f",
+      "support_rows": 512,
+      "task_id": 363689
+    },
+    {
+      "dataset": "online_shoppers_intention",
+      "features": 17,
+      "file": "363691.npz",
+      "n_classes": 2,
+      "official_train_rows": 8220,
+      "query_rows": 4110,
+      "sha256": "d8ee7e4d67b8714faefb183699f1dce671f41bcb4ea463673f58934229a8932c",
+      "support_rows": 512,
+      "task_id": 363691
+    },
+    {
+      "dataset": "polish_companies_bankruptcy",
+      "features": 64,
+      "file": "363694.npz",
+      "n_classes": 2,
+      "official_train_rows": 3940,
+      "query_rows": 1970,
+      "sha256": "5f2c4bc50251cfec4b010ce0d11eeacd5295d77a65b68441579d413d0e836dcc",
+      "support_rows": 512,
+      "task_id": 363694
+    },
+    {
+      "dataset": "qsar-biodeg",
+      "features": 41,
+      "file": "363696.npz",
+      "n_classes": 2,
+      "official_train_rows": 702,
+      "query_rows": 352,
+      "sha256": "2c41e0506487ba5f733e42e4df459afa728760f06b75cc5adcd2d6627908d44b",
+      "support_rows": 512,
+      "task_id": 363696
+    },
+    {
+      "dataset": "SDSS17",
+      "features": 11,
+      "file": "363699.npz",
+      "n_classes": 3,
+      "official_train_rows": 52035,
+      "query_rows": 26018,
+      "sha256": "7b46d48d80829e6eac0fc13ad4f2b6223ec8646ded2b34738f0d446f06bb473d",
+      "support_rows": 512,
+      "task_id": 363699
+    },
+    {
+      "dataset": "seismic-bumps",
+      "features": 15,
+      "file": "363700.npz",
+      "n_classes": 2,
+      "official_train_rows": 1722,
+      "query_rows": 862,
+      "sha256": "18565eae1a1670739e2984667506f04987345d26e96e9e8de319b218a1f462d3",
+      "support_rows": 512,
+      "task_id": 363700
+    },
+    {
+      "dataset": "splice",
+      "features": 60,
+      "file": "363702.npz",
+      "n_classes": 3,
+      "official_train_rows": 2126,
+      "query_rows": 1064,
+      "sha256": "aeb3f02e8474d5edc8c496b2f0183a7ea2d6ebd5a484bacb935ba2995900389f",
+      "support_rows": 512,
+      "task_id": 363702
+    },
+    {
+      "dataset": "students_dropout_and_academic_success",
+      "features": 36,
+      "file": "363704.npz",
+      "n_classes": 3,
+      "official_train_rows": 2949,
+      "query_rows": 1475,
+      "sha256": "c778c85d021069cbadecb5b1ae3f5d48cd7d5b143ec975721afb5f0c0c144e79",
+      "support_rows": 512,
+      "task_id": 363704
+    },
+    {
+      "dataset": "taiwanese_bankruptcy_prediction",
+      "features": 94,
+      "file": "363706.npz",
+      "n_classes": 2,
+      "official_train_rows": 4546,
+      "query_rows": 2273,
+      "sha256": "0d1b6687458d56f67f80eba6b933535e08dbc70227f8bbc31fe06b0f357e4587",
+      "support_rows": 512,
+      "task_id": 363706
+    },
+    {
+      "dataset": "website_phishing",
+      "features": 9,
+      "file": "363707.npz",
+      "n_classes": 3,
+      "official_train_rows": 902,
+      "query_rows": 451,
+      "sha256": "bc6543b76868ed96d2bdbdd74c1658e1e591525468b19282d4f6168b2a090112",
+      "support_rows": 512,
+      "task_id": 363707
+    },
+    {
+      "dataset": "MIC",
+      "features": 111,
+      "file": "363711.npz",
+      "n_classes": 8,
+      "official_train_rows": 1132,
+      "query_rows": 567,
+      "sha256": "f69135f1eb3e0b1e527ba34369709c5bd47d94c7923839c55afb938fafe49b8d",
+      "support_rows": 512,
+      "task_id": 363711
+    },
+    {
+      "dataset": "jm1",
+      "features": 21,
+      "file": "363712.npz",
+      "n_classes": 2,
+      "official_train_rows": 7256,
+      "query_rows": 3629,
+      "sha256": "be92f3901673b127a839e820c28d2ea4f2e4c4f614102a91e48271821e564c06",
+      "support_rows": 512,
+      "task_id": 363712
+    }
+  ],
+  "max_support": 512,
+  "repeat": 0,
+  "skipped": [
+    {
+      "reason": "regression",
+      "task_id": 363612
+    },
+    {
+      "reason": "regression",
+      "task_id": 363615
+    },
+    {
+      "reason": "regression",
+      "task_id": 363625
+    },
+    {
+      "reason": "regression",
+      "task_id": 363631
+    },
+    {
+      "reason": "regression",
+      "task_id": 363672
+    },
+    {
+      "reason": "regression",
+      "task_id": 363675
+    },
+    {
+      "reason": "regression",
+      "task_id": 363678
+    },
+    {
+      "reason": "regression",
+      "task_id": 363686
+    },
+    {
+      "reason": "regression",
+      "task_id": 363693
+    },
+    {
+      "reason": "regression",
+      "task_id": 363697
+    },
+    {
+      "reason": "regression",
+      "task_id": 363698
+    },
+    {
+      "reason": "regression",
+      "task_id": 363705
+    },
+    {
+      "reason": "regression",
+      "task_id": 363708
+    }
+  ],
+  "suite_id": 457
+}

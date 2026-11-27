@@ -1,0 +1,1349 @@
+{
+  "baseline_release": "v1.5.0",
+  "baselines": {
+    "CAT": {
+      "accuracy_mean": 0.7598490476622058,
+      "balanced_accuracy_mean": 0.6357510480892119,
+      "elo": 982.0,
+      "f1_macro_mean": 0.6342536469193382,
+      "matthews_corrcoef_mean": 0.4084516470834728,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "CAUSILO": {
+      "accuracy_mean": 0.789103951054183,
+      "balanced_accuracy_mean": 0.6961106801390736,
+      "elo": 1158.0,
+      "f1_macro_mean": 0.6955835205897951,
+      "matthews_corrcoef_mean": 0.48805667486572807,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "DUMMY": {
+      "accuracy_mean": 0.6328761809226593,
+      "balanced_accuracy_mean": 0.4393753200204813,
+      "elo": 549.0,
+      "f1_macro_mean": 0.34207082434827296,
+      "matthews_corrcoef_mean": 0.0,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "FTFM": {
+      "accuracy_mean": 0.8039288374180956,
+      "balanced_accuracy_mean": 0.7275663958452541,
+      "elo": 1274.0,
+      "f1_macro_mean": 0.7284365866526943,
+      "matthews_corrcoef_mean": 0.543366502236362,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "GBM": {
+      "accuracy_mean": 0.7529425186004055,
+      "balanced_accuracy_mean": 0.6303663748846254,
+      "elo": 972.0,
+      "f1_macro_mean": 0.6242411890840965,
+      "matthews_corrcoef_mean": 0.3756075788775941,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "GENEICL": {
+      "accuracy_mean": 0.7537918754369137,
+      "balanced_accuracy_mean": 0.7029054791840958,
+      "elo": 1114.0,
+      "f1_macro_mean": 0.6790303322323773,
+      "matthews_corrcoef_mean": 0.4891597277648014,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "KNN": {
+      "accuracy_mean": 0.7480564317226595,
+      "balanced_accuracy_mean": 0.6311589665993073,
+      "elo": 924.0,
+      "f1_macro_mean": 0.6198234114876319,
+      "matthews_corrcoef_mean": 0.374401044641779,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "KUMO-TABULAR-LARGE": {
+      "accuracy_mean": 0.8134328399650373,
+      "balanced_accuracy_mean": 0.7357956765904993,
+      "elo": 1326.0,
+      "f1_macro_mean": 0.7362141944573286,
+      "matthews_corrcoef_mean": 0.5609243714657691,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "KUMO-TABULAR-MEDIUM": {
+      "accuracy_mean": 0.8104288445997478,
+      "balanced_accuracy_mean": 0.7370190600547196,
+      "elo": 1330.0,
+      "f1_macro_mean": 0.73799132417908,
+      "matthews_corrcoef_mean": 0.5581886326577548,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "LATTICE": {
+      "accuracy_mean": 0.8055094789581385,
+      "balanced_accuracy_mean": 0.7304199120098192,
+      "elo": 1303.0,
+      "f1_macro_mean": 0.7333846118885927,
+      "matthews_corrcoef_mean": 0.5482017108034857,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "LIGHTPFN": {
+      "accuracy_mean": 0.8003309439733155,
+      "balanced_accuracy_mean": 0.7082608017732157,
+      "elo": 1220.0,
+      "f1_macro_mean": 0.7086208482835733,
+      "matthews_corrcoef_mean": 0.5225159110675979,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "LIMIX-2": {
+      "accuracy_mean": 0.7639382653873642,
+      "balanced_accuracy_mean": 0.7200652153118517,
+      "elo": 1215.0,
+      "f1_macro_mean": 0.7005811714852311,
+      "matthews_corrcoef_mean": 0.49410060079587137,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "LR": {
+      "accuracy_mean": 0.794361710926011,
+      "balanced_accuracy_mean": 0.6973288459157859,
+      "elo": 1171.0,
+      "f1_macro_mean": 0.7042684839941163,
+      "matthews_corrcoef_mean": 0.5093475315352043,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "LR-TUNED": {
+      "accuracy_mean": 0.7868247041814281,
+      "balanced_accuracy_mean": 0.6827634833857126,
+      "elo": 1133.0,
+      "f1_macro_mean": 0.6805757332421088,
+      "matthews_corrcoef_mean": 0.470875636132472,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "MITRA": {
+      "accuracy_mean": 0.7994791385027855,
+      "balanced_accuracy_mean": 0.6985232588030114,
+      "elo": 1138.0,
+      "f1_macro_mean": 0.6901878372981578,
+      "matthews_corrcoef_mean": 0.5034994202741164,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "NN_TORCH": {
+      "accuracy_mean": 0.7800355333548937,
+      "balanced_accuracy_mean": 0.6816481242263153,
+      "elo": 1102.0,
+      "f1_macro_mean": 0.6736342138199272,
+      "matthews_corrcoef_mean": 0.4637147934433119,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "NN_TORCH-TUNED": {
+      "accuracy_mean": 0.7724655710481263,
+      "balanced_accuracy_mean": 0.6780956719843023,
+      "elo": 1097.0,
+      "f1_macro_mean": 0.6712528427470436,
+      "matthews_corrcoef_mean": 0.45229216429158275,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "REALMLP": {
+      "accuracy_mean": 0.7722757532360832,
+      "balanced_accuracy_mean": 0.6894406397400195,
+      "elo": 1092.0,
+      "f1_macro_mean": 0.6820666065416009,
+      "matthews_corrcoef_mean": 0.4863802972426235,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "REALTABPFN-V2": {
+      "accuracy_mean": 0.7911858445349403,
+      "balanced_accuracy_mean": 0.7027428694647315,
+      "elo": 1151.0,
+      "f1_macro_mean": 0.7021300065371511,
+      "matthews_corrcoef_mean": 0.5095261822154986,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "REALTABPFN-V2.5": {
+      "accuracy_mean": 0.7985773891985346,
+      "balanced_accuracy_mean": 0.7137913583517076,
+      "elo": 1208.0,
+      "f1_macro_mean": 0.7158074127988528,
+      "matthews_corrcoef_mean": 0.5273477819845986,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "RF": {
+      "accuracy_mean": 0.7719479680337349,
+      "balanced_accuracy_mean": 0.6449784763559714,
+      "elo": 1000.0,
+      "f1_macro_mean": 0.6455776572033709,
+      "matthews_corrcoef_mean": 0.42661189506940167,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "RF-TUNED": {
+      "accuracy_mean": 0.7743977943279655,
+      "balanced_accuracy_mean": 0.6430875383972995,
+      "elo": 998.0,
+      "f1_macro_mean": 0.6405283221666788,
+      "matthews_corrcoef_mean": 0.41411956243316406,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "SELDON": {
+      "accuracy_mean": 0.8058703562479005,
+      "balanced_accuracy_mean": 0.7345758023359712,
+      "elo": 1317.0,
+      "f1_macro_mean": 0.7365881863016019,
+      "matthews_corrcoef_mean": 0.5509240546393829,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "SELDON-MINI": {
+      "accuracy_mean": 0.8062032419591492,
+      "balanced_accuracy_mean": 0.7347157046997693,
+      "elo": 1309.0,
+      "f1_macro_mean": 0.7375832346937917,
+      "matthews_corrcoef_mean": 0.5515426162989957,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABDPT": {
+      "accuracy_mean": 0.7921027870275424,
+      "balanced_accuracy_mean": 0.7103631493308302,
+      "elo": 1181.0,
+      "f1_macro_mean": 0.7075995775431718,
+      "matthews_corrcoef_mean": 0.5217069935362459,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABFM": {
+      "accuracy_mean": 0.8004370555716721,
+      "balanced_accuracy_mean": 0.6962425827955917,
+      "elo": 1183.0,
+      "f1_macro_mean": 0.701915300213466,
+      "matthews_corrcoef_mean": 0.5071469160813153,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABICL": {
+      "accuracy_mean": 0.6498220288561761,
+      "balanced_accuracy_mean": 0.4880245145155751,
+      "elo": 846.0,
+      "f1_macro_mean": 0.41949204787347066,
+      "matthews_corrcoef_mean": 0.10678825873618633,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABM": {
+      "accuracy_mean": 0.7813259842585764,
+      "balanced_accuracy_mean": 0.6758210854128399,
+      "elo": 1071.0,
+      "f1_macro_mean": 0.6729843582105953,
+      "matthews_corrcoef_mean": 0.45638825388053894,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABOMICS": {
+      "accuracy_mean": 0.8042753014033827,
+      "balanced_accuracy_mean": 0.7141687016779589,
+      "elo": 1205.0,
+      "f1_macro_mean": 0.7054099996420853,
+      "matthews_corrcoef_mean": 0.5213056943037443,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABOMICS-8E": {
+      "accuracy_mean": 0.8061938676704137,
+      "balanced_accuracy_mean": 0.7183556375049783,
+      "elo": 1241.0,
+      "f1_macro_mean": 0.7113956775654953,
+      "matthews_corrcoef_mean": 0.5262388003661913,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABPFN-V3": {
+      "accuracy_mean": 0.8018759192202296,
+      "balanced_accuracy_mean": 0.7019870953313255,
+      "elo": 1153.0,
+      "f1_macro_mean": 0.6976550317988034,
+      "matthews_corrcoef_mean": 0.5210198339083356,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABPFN-V3.5": {
+      "accuracy_mean": 0.8085478607662191,
+      "balanced_accuracy_mean": 0.71672787097507,
+      "elo": 1231.0,
+      "f1_macro_mean": 0.717832829778073,
+      "matthews_corrcoef_mean": 0.5386721706106719,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABPFN-WIDE": {
+      "accuracy_mean": 0.7798254244773436,
+      "balanced_accuracy_mean": 0.6915128351587696,
+      "elo": 1087.0,
+      "f1_macro_mean": 0.6704540086286728,
+      "matthews_corrcoef_mean": 0.4794082597851471,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "TABPFN-WIDE-5K-NE3": {
+      "accuracy_mean": 0.7942934622177401,
+      "balanced_accuracy_mean": 0.6926318632036597,
+      "elo": 1110.0,
+      "f1_macro_mean": 0.6793503482163662,
+      "matthews_corrcoef_mean": 0.49283269006379504,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "XGB": {
+      "accuracy_mean": 0.7505125987919474,
+      "balanced_accuracy_mean": 0.6197732022230569,
+      "elo": 940.0,
+      "f1_macro_mean": 0.6150559748312941,
+      "matthews_corrcoef_mean": 0.36003031857573814,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "XGB-TUNED": {
+      "accuracy_mean": 0.7570640650080888,
+      "balanced_accuracy_mean": 0.618375398227987,
+      "elo": 943.0,
+      "f1_macro_mean": 0.6115034422937072,
+      "matthews_corrcoef_mean": 0.35443233912706645,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "XT": {
+      "accuracy_mean": 0.7685386068255275,
+      "balanced_accuracy_mean": 0.6318557241025711,
+      "elo": 975.0,
+      "f1_macro_mean": 0.6283551151932731,
+      "matthews_corrcoef_mean": 0.40601724880246476,
+      "n_datasets": 31,
+      "n_folds": 155
+    },
+    "XT-TUNED": {
+      "accuracy_mean": 0.7783471090511097,
+      "balanced_accuracy_mean": 0.6567694770222419,
+      "elo": 1046.0,
+      "f1_macro_mean": 0.6557266199771531,
+      "matthews_corrcoef_mean": 0.4284235935572766,
+      "n_datasets": 31,
+      "n_folds": 155
+    }
+  },
+  "cell": "cap_2000_n100",
+  "excluded": [
+    "OpenML-1106 (K=14)"
+  ],
+  "models": {
+    "nanokumo-medium": {
+      "accuracy_mean": 0.7426069382308714,
+      "accuracy_sd": 0.0034906335949118276,
+      "balanced_accuracy_mean": 0.6259332488131896,
+      "balanced_accuracy_sd": 0.00413777307069118,
+      "elo_mean": 929.6666666666666,
+      "elo_sd": 22.501851775650227,
+      "f1_macro_mean": 0.6126118816962594,
+      "f1_macro_sd": 0.00537892977384993,
+      "matthews_corrcoef_mean": 0.3847266856899811,
+      "matthews_corrcoef_sd": 0.004339238383051874,
+      "per_seed": {
+        "0": {
+          "accuracy_mean": 0.7459737180492731,
+          "balanced_accuracy_mean": 0.6280557734504069,
+          "elo": 907.0,
+          "f1_macro_mean": 0.6090568667447778,
+          "matthews_corrcoef_mean": 0.3851047105144601,
+          "n_datasets": 31,
+          "n_folds": 155
+        },
+        "1": {
+          "accuracy_mean": 0.7390044031643859,
+          "balanced_accuracy_mean": 0.6285790517567313,
+          "elo": 952.0,
+          "f1_macro_mean": 0.6188000905938905,
+          "matthews_corrcoef_mean": 0.38886454427986417,
+          "n_datasets": 31,
+          "n_folds": 155
+        },
+        "2": {
+          "accuracy_mean": 0.7428426934789549,
+          "balanced_accuracy_mean": 0.6211649212324307,
+          "elo": 930.0,
+          "f1_macro_mean": 0.6099786877501097,
+          "matthews_corrcoef_mean": 0.3802108022756191,
+          "n_datasets": 31,
+          "n_folds": 155
+        }
+      }
+    },
+    "nanokumo-small": {
+      "accuracy_mean": 0.7162077981733704,
+      "accuracy_sd": 0.008850501214963396,
+      "balanced_accuracy_mean": 0.5695084158141477,
+      "balanced_accuracy_sd": 0.016060912989527183,
+      "elo_mean": 806.6666666666666,
+      "elo_sd": 46.01449047129972,
+      "f1_macro_mean": 0.5378481387520694,
+      "f1_macro_sd": 0.024890316654937995,
+      "matthews_corrcoef_mean": 0.28389254530660857,
+      "matthews_corrcoef_sd": 0.030225162658318212,
+      "per_seed": {
+        "0": {
+          "accuracy_mean": 0.7174955284429734,
+          "balanced_accuracy_mean": 0.5553712348721217,
+          "elo": 808.0,
+          "f1_macro_mean": 0.5250530963420476,
+          "matthews_corrcoef_mean": 0.26151024639838233,
+          "n_datasets": 31,
+          "n_folds": 155
+        },
+        "1": {
+          "accuracy_mean": 0.7243438923107199,
+          "balanced_accuracy_mean": 0.5869721018747392,
+          "elo": 852.0,
+          "f1_macro_mean": 0.5665333926923181,
+          "matthews_corrcoef_mean": 0.3182749642259516,
+          "n_datasets": 31,
+          "n_folds": 155
+        },
+        "2": {
+          "accuracy_mean": 0.706783973766418,
+          "balanced_accuracy_mean": 0.5661819106955821,
+          "elo": 760.0,
+          "f1_macro_mean": 0.5219579272218424,
+          "matthews_corrcoef_mean": 0.2718924252954918,
+          "n_datasets": 31,
+          "n_folds": 155
+        }
+      }
+    },
+    "nanotabicl": {
+      "accuracy_mean": 0.7505283802167741,
+      "accuracy_sd": 0.003908913480017415,
+      "balanced_accuracy_mean": 0.6317089917259927,
+      "balanced_accuracy_sd": 0.004956424454424017,
+      "elo_mean": 939.6666666666666,
+      "elo_sd": 19.00876990584434,
+      "f1_macro_mean": 0.6093621381775428,
+      "f1_macro_sd": 0.003614589158689752,
+      "matthews_corrcoef_mean": 0.38662522407111943,
+      "matthews_corrcoef_sd": 0.004520405078788244,
+      "per_seed": {
+        "0": {
+          "accuracy_mean": 0.7496240802881974,
+          "balanced_accuracy_mean": 0.6299734196704473,
+          "elo": 939.0,
+          "f1_macro_mean": 0.6078183453465942,
+          "matthews_corrcoef_mean": 0.386070592521897,
+          "n_datasets": 31,
+          "n_folds": 155
+        },
+        "1": {
+          "accuracy_mean": 0.7471508714725555,
+          "balanced_accuracy_mean": 0.6278537505886499,
+          "elo": 921.0,
+          "f1_macro_mean": 0.6067757936014487,
+          "matthews_corrcoef_mean": 0.3824077261721965,
+          "n_datasets": 31,
+          "n_folds": 155
+        },
+        "2": {
+          "accuracy_mean": 0.7548101888895696,
+          "balanced_accuracy_mean": 0.637299804918881,
+          "elo": 959.0,
+          "f1_macro_mean": 0.6134922755845857,
+          "matthews_corrcoef_mean": 0.39139735351926486,
+          "n_datasets": 31,
+          "n_folds": 155
+        }
+      }
+    },
+    "nanotabpfn": {
+      "accuracy_mean": 0.6576925268645708,
+      "accuracy_sd": 0.013496306044170724,
+      "balanced_accuracy_mean": 0.5022118985518974,
+      "balanced_accuracy_sd": 0.03681203457880722,
+      "elo_mean": 683.0,
+      "elo_sd": 49.48737212663449,
+      "f1_macro_mean": 0.4490647396924817,
+      "f1_macro_sd": 0.04301740294536481,
+      "matthews_corrcoef_mean": 0.14428891327937957,
+      "matthews_corrcoef_sd": 0.08046325889668066,
+      "per_seed": {
+        "0": {
+          "accuracy_mean": 0.6629265225041187,
+          "balanced_accuracy_mean": 0.5198533915316769,
+          "elo": 691.0,
+          "f1_macro_mean": 0.46274256064857594,
+          "matthews_corrcoef_mean": 0.1759213277779842,
+          "n_datasets": 31,
+          "n_folds": 155
+        },
+        "1": {
+          "accuracy_mean": 0.642363163251137,
+          "balanced_accuracy_mean": 0.45989922491658064,
+          "elo": 630.0,
+          "f1_macro_mean": 0.4008714477466427,
+          "matthews_corrcoef_mean": 0.05281638575863127,
+          "n_datasets": 31,
+          "n_folds": 155
+        },
+        "2": {
+          "accuracy_mean": 0.6677878948384568,
+          "balanced_accuracy_mean": 0.5268830792074347,
+          "elo": 728.0,
+          "f1_macro_mean": 0.48358021068222656,
+          "matthews_corrcoef_mean": 0.20412902630152324,
+          "n_datasets": 31,
+          "n_folds": 155
+        }
+      }
+    }
+  },
+  "n_datasets": 31,
+  "n_folds_per_seed": 155,
+  "steps": {
+    "nanokumo-medium": {
+      "1000": {
+        "accuracy_mean": 0.7217234765830322,
+        "accuracy_sd": 0.005169806427937589,
+        "balanced_accuracy_mean": 0.573666843051955,
+        "balanced_accuracy_sd": 0.001507160632894686,
+        "elo_mean": 808.6666666666666,
+        "elo_sd": 33.30665599145812,
+        "f1_macro_mean": 0.5360656223528876,
+        "f1_macro_sd": 0.010738128089547593,
+        "matthews_corrcoef_mean": 0.2936329822368271,
+        "matthews_corrcoef_sd": 0.009254301987638807,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7221825028221639,
+            "balanced_accuracy_mean": 0.5743013519270739,
+            "elo": 798.0,
+            "f1_macro_mean": 0.5319885861539946,
+            "matthews_corrcoef_mean": 0.29461234289190924,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7163394635181577,
+            "balanced_accuracy_mean": 0.5719461706300111,
+            "elo": 782.0,
+            "f1_macro_mean": 0.5279630987532667,
+            "matthews_corrcoef_mean": 0.28392794815542105,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7266484634087749,
+            "balanced_accuracy_mean": 0.5747530065987803,
+            "elo": 846.0,
+            "f1_macro_mean": 0.5482451821514011,
+            "matthews_corrcoef_mean": 0.302358655663151,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "2000": {
+        "accuracy_mean": 0.7417355756869427,
+        "accuracy_sd": 0.0022395798738765213,
+        "balanced_accuracy_mean": 0.6126378459471592,
+        "balanced_accuracy_sd": 0.0052006594642279,
+        "elo_mean": 896.3333333333334,
+        "elo_sd": 15.947831618540915,
+        "f1_macro_mean": 0.5879604327114317,
+        "f1_macro_sd": 0.0070118696903405265,
+        "matthews_corrcoef_mean": 0.36242814470237134,
+        "matthews_corrcoef_sd": 0.0025359259231390262,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7442261732408285,
+            "balanced_accuracy_mean": 0.6101500621449006,
+            "elo": 892.0,
+            "f1_macro_mean": 0.584929584995118,
+            "matthews_corrcoef_mean": 0.36001870863057406,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7410931126089312,
+            "balanced_accuracy_mean": 0.6186151359593477,
+            "elo": 914.0,
+            "f1_macro_mean": 0.5959779168695784,
+            "matthews_corrcoef_mean": 0.3650740024433611,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7398874412110683,
+            "balanced_accuracy_mean": 0.6091483397372295,
+            "elo": 883.0,
+            "f1_macro_mean": 0.5829737962695988,
+            "matthews_corrcoef_mean": 0.36219172303317876,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "3500": {
+        "accuracy_mean": 0.7435285972513245,
+        "accuracy_sd": 0.004694222949410986,
+        "balanced_accuracy_mean": 0.6214406384248162,
+        "balanced_accuracy_sd": 0.009140549936238756,
+        "elo_mean": 934.6666666666666,
+        "elo_sd": 42.099089459670424,
+        "f1_macro_mean": 0.6041070786082815,
+        "f1_macro_sd": 0.017274966712405918,
+        "matthews_corrcoef_mean": 0.37992926071596483,
+        "matthews_corrcoef_sd": 0.021461979375905917,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7382627251510082,
+            "balanced_accuracy_mean": 0.61187252146773,
+            "elo": 891.0,
+            "f1_macro_mean": 0.5858363380639732,
+            "matthews_corrcoef_mean": 0.35583782316983925,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7450485767137803,
+            "balanced_accuracy_mean": 0.6300831948699926,
+            "elo": 975.0,
+            "f1_macro_mean": 0.6201749451759023,
+            "matthews_corrcoef_mean": 0.39700673231012873,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7472744898891849,
+            "balanced_accuracy_mean": 0.622366198936726,
+            "elo": 938.0,
+            "f1_macro_mean": 0.6063099525849688,
+            "matthews_corrcoef_mean": 0.3869432266679265,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "500": {
+        "accuracy_mean": 0.6779646475513483,
+        "accuracy_sd": 0.02568605426178768,
+        "balanced_accuracy_mean": 0.5194986983054556,
+        "balanced_accuracy_sd": 0.010993026830331765,
+        "elo_mean": 700.6666666666666,
+        "elo_sd": 29.297326385411576,
+        "f1_macro_mean": 0.4695834974940172,
+        "f1_macro_sd": 0.011060335339572328,
+        "matthews_corrcoef_mean": 0.18186725827138284,
+        "matthews_corrcoef_sd": 0.014633969730270964,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7056128005982952,
+            "balanced_accuracy_mean": 0.5317067875819596,
+            "elo": 679.0,
+            "f1_macro_mean": 0.48224742714668484,
+            "matthews_corrcoef_mean": 0.19862894382486193,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.6734388562654309,
+            "balanced_accuracy_mean": 0.5164060579999155,
+            "elo": 689.0,
+            "f1_macro_mean": 0.4646832037674843,
+            "matthews_corrcoef_mean": 0.1716323677279435,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.6548422857903189,
+            "balanced_accuracy_mean": 0.5103832493344918,
+            "elo": 734.0,
+            "f1_macro_mean": 0.4618198615678823,
+            "matthews_corrcoef_mean": 0.1753404632613431,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "5000": {
+        "accuracy_mean": 0.7426069382308714,
+        "accuracy_sd": 0.0034906335949118276,
+        "balanced_accuracy_mean": 0.6259332488131896,
+        "balanced_accuracy_sd": 0.00413777307069118,
+        "elo_mean": 929.6666666666666,
+        "elo_sd": 22.501851775650227,
+        "f1_macro_mean": 0.6126118816962594,
+        "f1_macro_sd": 0.00537892977384993,
+        "matthews_corrcoef_mean": 0.3847266856899811,
+        "matthews_corrcoef_sd": 0.004339238383051874,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7459737180492731,
+            "balanced_accuracy_mean": 0.6280557734504069,
+            "elo": 907.0,
+            "f1_macro_mean": 0.6090568667447778,
+            "matthews_corrcoef_mean": 0.3851047105144601,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7390044031643859,
+            "balanced_accuracy_mean": 0.6285790517567313,
+            "elo": 952.0,
+            "f1_macro_mean": 0.6188000905938905,
+            "matthews_corrcoef_mean": 0.38886454427986417,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7428426934789549,
+            "balanced_accuracy_mean": 0.6211649212324307,
+            "elo": 930.0,
+            "f1_macro_mean": 0.6099786877501097,
+            "matthews_corrcoef_mean": 0.3802108022756191,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      }
+    },
+    "nanokumo-small": {
+      "1000": {
+        "accuracy_mean": 0.6939966721815315,
+        "accuracy_sd": 0.006112168748776806,
+        "balanced_accuracy_mean": 0.5237407671046088,
+        "balanced_accuracy_sd": 0.011883994329848829,
+        "elo_mean": 692.3333333333334,
+        "elo_sd": 30.664855018951798,
+        "f1_macro_mean": 0.47296252135492406,
+        "f1_macro_sd": 0.018092895782129057,
+        "matthews_corrcoef_mean": 0.1870596627609248,
+        "matthews_corrcoef_sd": 0.028038613551496155,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.690154254825864,
+            "balanced_accuracy_mean": 0.5101032886439575,
+            "elo": 657.0,
+            "f1_macro_mean": 0.4532029912058729,
+            "matthews_corrcoef_mean": 0.15524509376856982,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7010448174166255,
+            "balanced_accuracy_mean": 0.5318800013778381,
+            "elo": 712.0,
+            "f1_macro_mean": 0.4887179654539996,
+            "matthews_corrcoef_mean": 0.1977670674735731,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.6907909443021046,
+            "balanced_accuracy_mean": 0.5292390112920308,
+            "elo": 708.0,
+            "f1_macro_mean": 0.47696660740489977,
+            "matthews_corrcoef_mean": 0.20816682704063158,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "2000": {
+        "accuracy_mean": 0.7148591698401158,
+        "accuracy_sd": 0.018375845305297143,
+        "balanced_accuracy_mean": 0.5473811158933964,
+        "balanced_accuracy_sd": 0.030627310966076828,
+        "elo_mean": 723.6666666666666,
+        "elo_sd": 96.36043448082482,
+        "f1_macro_mean": 0.5088783538632411,
+        "f1_macro_sd": 0.044073989629254864,
+        "matthews_corrcoef_mean": 0.23976512439246675,
+        "matthews_corrcoef_sd": 0.06552969098592737,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.6936992910515755,
+            "balanced_accuracy_mean": 0.5120463455380971,
+            "elo": 613.0,
+            "f1_macro_mean": 0.4580553558044798,
+            "matthews_corrcoef_mean": 0.1641895580650164,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7240729694447149,
+            "balanced_accuracy_mean": 0.5663223456323888,
+            "elo": 769.0,
+            "f1_macro_mean": 0.5365884857643587,
+            "matthews_corrcoef_mean": 0.28077637330364386,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.726805249024057,
+            "balanced_accuracy_mean": 0.5637746565097036,
+            "elo": 789.0,
+            "f1_macro_mean": 0.5319912200208846,
+            "matthews_corrcoef_mean": 0.27432944180873997,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "3500": {
+        "accuracy_mean": 0.7160934749643776,
+        "accuracy_sd": 0.005836159385655549,
+        "balanced_accuracy_mean": 0.5660948854442162,
+        "balanced_accuracy_sd": 0.025306504767876624,
+        "elo_mean": 779.0,
+        "elo_sd": 54.67174773134658,
+        "f1_macro_mean": 0.5316971965712628,
+        "f1_macro_sd": 0.031738047497893135,
+        "matthews_corrcoef_mean": 0.26913281480693346,
+        "matthews_corrcoef_sd": 0.050391248254663484,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7098819968115602,
+            "balanced_accuracy_mean": 0.5388809105368506,
+            "elo": 722.0,
+            "f1_macro_mean": 0.4984924741093975,
+            "matthews_corrcoef_mean": 0.21657250618312335,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7214628197358178,
+            "balanced_accuracy_mean": 0.5889197284442026,
+            "elo": 831.0,
+            "f1_macro_mean": 0.5617304350502159,
+            "matthews_corrcoef_mean": 0.31703097940402664,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7169356083457549,
+            "balanced_accuracy_mean": 0.5704840173515953,
+            "elo": 784.0,
+            "f1_macro_mean": 0.5348686805541751,
+            "matthews_corrcoef_mean": 0.27379495883365046,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "500": {
+        "accuracy_mean": 0.6611276524647988,
+        "accuracy_sd": 0.04484934820300684,
+        "balanced_accuracy_mean": 0.47863129475645216,
+        "balanced_accuracy_sd": 0.05678409468355266,
+        "elo_mean": 634.3333333333334,
+        "elo_sd": 136.7491620937157,
+        "f1_macro_mean": 0.406628488661509,
+        "f1_macro_sd": 0.09309830025590292,
+        "matthews_corrcoef_mean": 0.0874238106595737,
+        "matthews_corrcoef_sd": 0.12177569213929432,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.6288268265555259,
+            "balanced_accuracy_mean": 0.4393753200204813,
+            "elo": 548.0,
+            "f1_macro_mean": 0.3407336174979527,
+            "matthews_corrcoef_mean": 0.0,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.6422215892927811,
+            "balanced_accuracy_mean": 0.4527767608148478,
+            "elo": 563.0,
+            "f1_macro_mean": 0.3660185114537389,
+            "matthews_corrcoef_mean": 0.03575685463463773,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7123345415460897,
+            "balanced_accuracy_mean": 0.5437418034340273,
+            "elo": 792.0,
+            "f1_macro_mean": 0.5131333370328354,
+            "matthews_corrcoef_mean": 0.2265145773440834,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "5000": {
+        "accuracy_mean": 0.7162077981733704,
+        "accuracy_sd": 0.008850501214963396,
+        "balanced_accuracy_mean": 0.5695084158141477,
+        "balanced_accuracy_sd": 0.016060912989527183,
+        "elo_mean": 806.6666666666666,
+        "elo_sd": 46.01449047129972,
+        "f1_macro_mean": 0.5378481387520694,
+        "f1_macro_sd": 0.024890316654937995,
+        "matthews_corrcoef_mean": 0.28389254530660857,
+        "matthews_corrcoef_sd": 0.030225162658318212,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7174955284429734,
+            "balanced_accuracy_mean": 0.5553712348721217,
+            "elo": 808.0,
+            "f1_macro_mean": 0.5250530963420476,
+            "matthews_corrcoef_mean": 0.26151024639838233,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7243438923107199,
+            "balanced_accuracy_mean": 0.5869721018747392,
+            "elo": 852.0,
+            "f1_macro_mean": 0.5665333926923181,
+            "matthews_corrcoef_mean": 0.3182749642259516,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.706783973766418,
+            "balanced_accuracy_mean": 0.5661819106955821,
+            "elo": 760.0,
+            "f1_macro_mean": 0.5219579272218424,
+            "matthews_corrcoef_mean": 0.2718924252954918,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      }
+    },
+    "nanotabicl": {
+      "1000": {
+        "accuracy_mean": 0.7279923491069135,
+        "accuracy_sd": 0.005663856742022237,
+        "balanced_accuracy_mean": 0.5826765483031718,
+        "balanced_accuracy_sd": 0.0033488293586777427,
+        "elo_mean": 853.0,
+        "elo_sd": 17.578395831246947,
+        "f1_macro_mean": 0.5503131518626646,
+        "f1_macro_sd": 0.009761220416550146,
+        "matthews_corrcoef_mean": 0.3144641375858748,
+        "matthews_corrcoef_sd": 0.01013640128594092,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7281154960495607,
+            "balanced_accuracy_mean": 0.5806324391909431,
+            "elo": 860.0,
+            "f1_macro_mean": 0.5452168920065366,
+            "matthews_corrcoef_mean": 0.3097881716481896,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7335936282133141,
+            "balanced_accuracy_mean": 0.5865412902368428,
+            "elo": 866.0,
+            "f1_macro_mean": 0.5615677463791588,
+            "matthews_corrcoef_mean": 0.32609449043230143,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7222679230578656,
+            "balanced_accuracy_mean": 0.5808559154817295,
+            "elo": 833.0,
+            "f1_macro_mean": 0.5441548172022985,
+            "matthews_corrcoef_mean": 0.30750975067713343,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "2000": {
+        "accuracy_mean": 0.7419673309842653,
+        "accuracy_sd": 0.0026956360978683254,
+        "balanced_accuracy_mean": 0.6128041671864561,
+        "balanced_accuracy_sd": 0.00815652012120409,
+        "elo_mean": 926.6666666666666,
+        "elo_sd": 12.342339054382412,
+        "f1_macro_mean": 0.5897042910862842,
+        "f1_macro_sd": 0.014194765715066598,
+        "matthews_corrcoef_mean": 0.3662023435207291,
+        "matthews_corrcoef_sd": 0.014571413978579466,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7392629486658187,
+            "balanced_accuracy_mean": 0.6034604380332279,
+            "elo": 913.0,
+            "f1_macro_mean": 0.573384370911915,
+            "matthews_corrcoef_mean": 0.3495095397144235,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7419849093985751,
+            "balanced_accuracy_mean": 0.6185006607793206,
+            "elo": 937.0,
+            "f1_macro_mean": 0.5991820249902873,
+            "matthews_corrcoef_mean": 0.3763759923005473,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7446541348884022,
+            "balanced_accuracy_mean": 0.6164514027468198,
+            "elo": 930.0,
+            "f1_macro_mean": 0.5965464773566503,
+            "matthews_corrcoef_mean": 0.3727214985472164,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "3500": {
+        "accuracy_mean": 0.7480231223465125,
+        "accuracy_sd": 0.003371106299341685,
+        "balanced_accuracy_mean": 0.6238342596120802,
+        "balanced_accuracy_sd": 0.0005466030417815852,
+        "elo_mean": 927.6666666666666,
+        "elo_sd": 4.163331998932265,
+        "f1_macro_mean": 0.599923684686511,
+        "f1_macro_sd": 0.002883830437495416,
+        "matthews_corrcoef_mean": 0.3800246132378169,
+        "matthews_corrcoef_sd": 0.0017941706131567653,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.744808316836009,
+            "balanced_accuracy_mean": 0.6232964622134651,
+            "elo": 929.0,
+            "f1_macro_mean": 0.6004138368471508,
+            "matthews_corrcoef_mean": 0.37922177772665405,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7477297024302115,
+            "balanced_accuracy_mean": 0.6238170545647903,
+            "elo": 931.0,
+            "f1_macro_mean": 0.6025310270777325,
+            "matthews_corrcoef_mean": 0.3820800078812741,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7515313477733169,
+            "balanced_accuracy_mean": 0.6243892620579851,
+            "elo": 923.0,
+            "f1_macro_mean": 0.5968261901346499,
+            "matthews_corrcoef_mean": 0.37877205410552256,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "500": {
+        "accuracy_mean": 0.6496456753188918,
+        "accuracy_sd": 0.02724549459190757,
+        "balanced_accuracy_mean": 0.4662573806398623,
+        "balanced_accuracy_sd": 0.02482913836283493,
+        "elo_mean": 602.3333333333334,
+        "elo_sd": 32.00520790954705,
+        "f1_macro_mean": 0.3896138173639314,
+        "f1_macro_sd": 0.03708219907426471,
+        "matthews_corrcoef_mean": 0.059203215943762384,
+        "matthews_corrcoef_sd": 0.05773485260614743,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.6388897285494527,
+            "balanced_accuracy_mean": 0.4508347475962694,
+            "elo": 603.0,
+            "f1_macro_mean": 0.37230289368573233,
+            "matthews_corrcoef_mean": 0.022529242767887737,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.6806273434053026,
+            "balanced_accuracy_mean": 0.4948993661510343,
+            "elo": 634.0,
+            "f1_macro_mean": 0.43218591861850186,
+            "matthews_corrcoef_mean": 0.12575407993307647,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.6294199540019203,
+            "balanced_accuracy_mean": 0.4530380281722831,
+            "elo": 570.0,
+            "f1_macro_mean": 0.3643526397875601,
+            "matthews_corrcoef_mean": 0.029326325130322958,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "5000": {
+        "accuracy_mean": 0.7505283802167741,
+        "accuracy_sd": 0.003908913480017415,
+        "balanced_accuracy_mean": 0.6317089917259927,
+        "balanced_accuracy_sd": 0.004956424454424017,
+        "elo_mean": 939.6666666666666,
+        "elo_sd": 19.00876990584434,
+        "f1_macro_mean": 0.6093621381775428,
+        "f1_macro_sd": 0.003614589158689752,
+        "matthews_corrcoef_mean": 0.38662522407111943,
+        "matthews_corrcoef_sd": 0.004520405078788244,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.7496240802881974,
+            "balanced_accuracy_mean": 0.6299734196704473,
+            "elo": 939.0,
+            "f1_macro_mean": 0.6078183453465942,
+            "matthews_corrcoef_mean": 0.386070592521897,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.7471508714725555,
+            "balanced_accuracy_mean": 0.6278537505886499,
+            "elo": 921.0,
+            "f1_macro_mean": 0.6067757936014487,
+            "matthews_corrcoef_mean": 0.3824077261721965,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.7548101888895696,
+            "balanced_accuracy_mean": 0.637299804918881,
+            "elo": 959.0,
+            "f1_macro_mean": 0.6134922755845857,
+            "matthews_corrcoef_mean": 0.39139735351926486,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      }
+    },
+    "nanotabpfn": {
+      "1000": {
+        "accuracy_mean": 0.6131820760733414,
+        "accuracy_sd": 0.008709201266258114,
+        "balanced_accuracy_mean": 0.44134465967805764,
+        "balanced_accuracy_sd": 0.0006607236939381013,
+        "elo_mean": 605.6666666666666,
+        "elo_sd": 17.672954855748753,
+        "f1_macro_mean": 0.36096004986114333,
+        "f1_macro_sd": 0.007758730472938342,
+        "matthews_corrcoef_mean": 0.009149850858697907,
+        "matthews_corrcoef_sd": 0.0012560765494351556,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.6093314865609909,
+            "balanced_accuracy_mean": 0.44078383124226483,
+            "elo": 594.0,
+            "f1_macro_mean": 0.3532431472866307,
+            "matthews_corrcoef_mean": 0.008471888159308853,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.6231528606841945,
+            "balanced_accuracy_mean": 0.44117712367669304,
+            "elo": 626.0,
+            "f1_macro_mean": 0.36875994245118626,
+            "matthews_corrcoef_mean": 0.0083784254217963,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.6070618809748388,
+            "balanced_accuracy_mean": 0.4420730241152149,
+            "elo": 597.0,
+            "f1_macro_mean": 0.3608770598456129,
+            "matthews_corrcoef_mean": 0.010599238994988571,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "2000": {
+        "accuracy_mean": 0.6227871268836791,
+        "accuracy_sd": 0.0030710542123528334,
+        "balanced_accuracy_mean": 0.44814652778540204,
+        "balanced_accuracy_sd": 0.003860435402626064,
+        "elo_mean": 615.3333333333334,
+        "elo_sd": 28.431203515386635,
+        "f1_macro_mean": 0.3724020099398755,
+        "f1_macro_sd": 0.00241762651085719,
+        "matthews_corrcoef_mean": 0.022180927284575446,
+        "matthews_corrcoef_sd": 0.009255492646602399,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.6214232773838613,
+            "balanced_accuracy_mean": 0.44851164940944166,
+            "elo": 607.0,
+            "f1_macro_mean": 0.3705041759393135,
+            "matthews_corrcoef_mean": 0.023869858630570753,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.6263038902324495,
+            "balanced_accuracy_mean": 0.4441165033741272,
+            "elo": 647.0,
+            "f1_macro_mean": 0.37157791043551464,
+            "matthews_corrcoef_mean": 0.012197272516658218,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.6206342130347264,
+            "balanced_accuracy_mean": 0.45181143057263734,
+            "elo": 592.0,
+            "f1_macro_mean": 0.37512394344479844,
+            "matthews_corrcoef_mean": 0.030475650706497374,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "3500": {
+        "accuracy_mean": 0.6268620606851218,
+        "accuracy_sd": 0.009509760504004488,
+        "balanced_accuracy_mean": 0.454140394061028,
+        "balanced_accuracy_sd": 0.0028563486154802344,
+        "elo_mean": 630.6666666666666,
+        "elo_sd": 7.571877794400366,
+        "f1_macro_mean": 0.386091913619522,
+        "f1_macro_sd": 0.0060305064371217465,
+        "matthews_corrcoef_mean": 0.036443161518365456,
+        "matthews_corrcoef_sd": 0.005587950219571681,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.6172751663217938,
+            "balanced_accuracy_mean": 0.4530366329320655,
+            "elo": 622.0,
+            "f1_macro_mean": 0.3810161731171479,
+            "matthews_corrcoef_mean": 0.03255931641128133,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.6362927632181026,
+            "balanced_accuracy_mean": 0.45200061882641474,
+            "elo": 636.0,
+            "f1_macro_mean": 0.3845012669877853,
+            "matthews_corrcoef_mean": 0.03392279788156234,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.627018252515469,
+            "balanced_accuracy_mean": 0.45738393042460385,
+            "elo": 634.0,
+            "f1_macro_mean": 0.39275830075363277,
+            "matthews_corrcoef_mean": 0.04284737026225269,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "500": {
+        "accuracy_mean": 0.6214645084446612,
+        "accuracy_sd": 0.008649155948531134,
+        "balanced_accuracy_mean": 0.4403049872655309,
+        "balanced_accuracy_sd": 0.003504867178240498,
+        "elo_mean": 586.3333333333334,
+        "elo_sd": 33.50124375800596,
+        "f1_macro_mean": 0.35039782164646777,
+        "f1_macro_sd": 0.004818784073851502,
+        "matthews_corrcoef_mean": 0.0017807967575505033,
+        "matthews_corrcoef_sd": 0.00872004884177427,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.6300649556918019,
+            "balanced_accuracy_mean": 0.44072888474194855,
+            "elo": 625.0,
+            "f1_macro_mean": 0.3549198303746436,
+            "matthews_corrcoef_mean": 0.002849655678194512,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.6215611165194701,
+            "balanced_accuracy_mean": 0.44357862701912987,
+            "elo": 568.0,
+            "f1_macro_mean": 0.3509447093292953,
+            "matthews_corrcoef_mean": 0.009917146227563914,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.6127674531227114,
+            "balanced_accuracy_mean": 0.4366074500355144,
+            "elo": 566.0,
+            "f1_macro_mean": 0.3453289252354644,
+            "matthews_corrcoef_mean": -0.007424411633106916,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      },
+      "5000": {
+        "accuracy_mean": 0.6576925268645708,
+        "accuracy_sd": 0.013496306044170724,
+        "balanced_accuracy_mean": 0.5022118985518974,
+        "balanced_accuracy_sd": 0.03681203457880722,
+        "elo_mean": 683.0,
+        "elo_sd": 49.48737212663449,
+        "f1_macro_mean": 0.4490647396924817,
+        "f1_macro_sd": 0.04301740294536481,
+        "matthews_corrcoef_mean": 0.14428891327937957,
+        "matthews_corrcoef_sd": 0.08046325889668066,
+        "per_seed": {
+          "0": {
+            "accuracy_mean": 0.6629265225041187,
+            "balanced_accuracy_mean": 0.5198533915316769,
+            "elo": 691.0,
+            "f1_macro_mean": 0.46274256064857594,
+            "matthews_corrcoef_mean": 0.1759213277779842,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "1": {
+            "accuracy_mean": 0.642363163251137,
+            "balanced_accuracy_mean": 0.45989922491658064,
+            "elo": 630.0,
+            "f1_macro_mean": 0.4008714477466427,
+            "matthews_corrcoef_mean": 0.05281638575863127,
+            "n_datasets": 31,
+            "n_folds": 155
+          },
+          "2": {
+            "accuracy_mean": 0.6677878948384568,
+            "balanced_accuracy_mean": 0.5268830792074347,
+            "elo": 728.0,
+            "f1_macro_mean": 0.48358021068222656,
+            "matthews_corrcoef_mean": 0.20412902630152324,
+            "n_datasets": 31,
+            "n_folds": 155
+          }
+        }
+      }
+    }
+  }
+}
