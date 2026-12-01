@@ -10,19 +10,11 @@ import sys
 import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OrdinalEncoder, StandardScaler
 from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_is_fitted
 import torch
 
-from nanokumo.classifier import (
-    NanoKumoClassifier,
-    _as_frame,
-    _normalize_categoricals,
-    _nullable_to_nan,
-)
+from nanokumo.classifier import NanoKumoClassifier, _as_frame, _fit_preprocess
 from nanokumo.model import resolve_checkpoint
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -89,31 +81,7 @@ class _AdapterClassifier(ClassifierMixin, BaseEstimator):
         assert type_of_target(targets) in ("binary", "multiclass")
         classes, labels = np.unique(targets, return_inverse=True)
         assert 2 <= len(classes) <= 10
-
-        columns = frame.columns[frame.notna().any()]
-        assert len(columns) > 0
-        observed = _nullable_to_nan(frame.loc[:, columns])
-        categorical = ~observed.columns.isin(observed.select_dtypes(include="number").columns)
-        observed = _normalize_categoricals(observed, columns[categorical])
-        encoder = ColumnTransformer(
-            [
-                (
-                    "categorical",
-                    OrdinalEncoder(
-                        handle_unknown="use_encoded_value",
-                        unknown_value=-1,
-                        encoded_missing_value=np.nan,
-                    ),
-                    categorical,
-                )
-            ],
-            remainder="passthrough",
-        )
-        preprocess = make_pipeline(encoder, StandardScaler())
-        preprocess.fit(observed)
-        scaler = preprocess[-1]
-        scaler.scale_ = np.where(scaler.var_ > 0, np.sqrt(scaler.var_) + 1e-6, 1.0)
-        support = np.clip(np.asarray(preprocess.transform(observed), dtype=np.float64), -100.0, 100.0)
+        preprocess = _fit_preprocess(frame)
 
         adapter = (
             _PFNAdapter(Path(self.model_file))
@@ -124,26 +92,15 @@ class _AdapterClassifier(ClassifierMixin, BaseEstimator):
         adapter.load_state_dict(state["model"])
         self.model_ = adapter.to(self.device).eval()
         self.classes_ = classes
-        self.columns_ = columns
-        self.categorical_columns_ = columns[categorical]
         self.preprocess_ = preprocess
-        self.x_support_ = torch.as_tensor(support, dtype=torch.float32, device=self.device)
+        self.x_support_ = torch.as_tensor(preprocess(frame), dtype=torch.float32, device=self.device)
         self.y_support_ = torch.as_tensor(labels, dtype=torch.long, device=self.device)[None]
         return self
 
     @torch.inference_mode()
     def predict_proba(self, X):
         check_is_fitted(self)
-        frame = _as_frame(X)
-        query_obs = _nullable_to_nan(
-            _normalize_categoricals(frame.loc[:, self.columns_], self.categorical_columns_)
-        )
-        query = np.clip(
-            np.asarray(self.preprocess_.transform(query_obs), dtype=np.float64), -100.0, 100.0
-        )
-        if len(self.categorical_columns_) > 0:
-            missing_cat = query_obs.loc[:, self.categorical_columns_].isna().to_numpy()
-            query[:, : len(self.categorical_columns_)][missing_cat] = np.nan
+        query = self.preprocess_(_as_frame(X))
 
         device = self.x_support_.device
         use_bf16 = device.type == "cuda"
