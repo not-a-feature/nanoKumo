@@ -1,10 +1,7 @@
 import hashlib
 from math import log
 from pathlib import Path
-import shutil
-import tempfile
 from typing import Literal, Self
-import urllib.request
 
 import torch
 from torch import Tensor, nn
@@ -16,6 +13,19 @@ _SDPA_MAX_BATCH = 65_535
 def _zero_init(linear: nn.Linear) -> None:
     nn.init.zeros_(linear.weight)
     nn.init.zeros_(linear.bias)
+
+
+def _mlp(width: int, hidden: int, out: int, norm: bool = True, zero: bool = False) -> nn.Sequential:
+    """GELU MLP behind an optional RMSNorm; `zero` starts its output at zero."""
+    mlp = nn.Sequential(
+        *([nn.RMSNorm(width)] if norm else []),
+        nn.Linear(width, hidden),
+        nn.GELU(),
+        nn.Linear(hidden, out),
+    )
+    if zero:
+        _zero_init(mlp[-1])
+    return mlp
 
 
 def _rotary_table(
@@ -32,22 +42,16 @@ def rotate(x: Tensor, rotary: tuple[Tensor, Tensor]) -> Tensor:
     return torch.cat((left * cosine - right * sine, left * sine + right * cosine), dim=-1)
 
 
+def _group(x: Tensor) -> Tensor:
+    """Stack each column with the columns 1 and 3 to its right, wrapping around: [..., C, 3]."""
+    return torch.stack([x.roll(-shift, dims=-1) for shift in (0, 1, 3)], dim=-1)
+
+
 def _sdpa(q: Tensor, k: Tensor, v: Tensor) -> Tensor:
     # Fused SDPA kernels expect one batch axis and cap CUDA grid size at 65,535.
-    qb, kb, vb = (x.flatten(0, -4) for x in (q, k, v))
-    if qb.shape[0] <= _SDPA_MAX_BATCH:
-        update = F.scaled_dot_product_attention(qb, kb, vb)
-    else:
-        chunks = zip(
-            qb.split(_SDPA_MAX_BATCH),
-            kb.split(_SDPA_MAX_BATCH),
-            vb.split(_SDPA_MAX_BATCH),
-            strict=True,
-        )
-        update = torch.cat(
-            [F.scaled_dot_product_attention(qc, kc, vc) for qc, kc, vc in chunks],
-            dim=0,
-        )
+    chunks = zip(*(x.flatten(0, -4).split(_SDPA_MAX_BATCH) for x in (q, k, v)), strict=True)
+    updates = [F.scaled_dot_product_attention(*chunk) for chunk in chunks]
+    update = updates[0] if len(updates) == 1 else torch.cat(updates)  # cat copies even one chunk
     return update.reshape(q.shape)
 
 
@@ -55,52 +59,40 @@ class AttentionBlock(nn.Module):
     def __init__(
         self,
         width: int,
-        heads: int,
+        num_heads: int,
         scaling: Literal["none", "log", "gated"] = "none",
     ) -> None:
         super().__init__()
-        self.heads = heads
+        self.num_heads = num_heads
         self.scaling = scaling
         self.norm = nn.RMSNorm(width)
-        self.query = nn.Linear(width, width)
-        self.key_value = nn.Linear(width, 2 * width)
-        self.output = nn.Linear(width, width)
-        self.ff = nn.Sequential(
-            nn.RMSNorm(width),
-            nn.Linear(width, 2 * width),
-            nn.GELU(),
-            nn.Linear(2 * width, width),
-        )
+        self.query_proj = nn.Linear(width, width)
+        self.kv_proj = nn.Linear(width, 2 * width)
+        self.out_proj = nn.Linear(width, width)
+        self.ff = _mlp(width, 2 * width, width, zero=True)
         self.source_norm = nn.RMSNorm(width)
-        _zero_init(self.output)
-        _zero_init(self.ff[-1])
+        _zero_init(self.out_proj)
         if scaling != "none":
-            self.head_scale = nn.Parameter(torch.full((heads, 1, 1), 0.43))
+            self.head_scale = nn.Parameter(torch.full((num_heads, 1, 1), 0.43))
         if scaling == "gated":
-            head_width = width // heads
-            self.gate = nn.Sequential(
-                nn.Linear(head_width, 64),
-                nn.GELU(),
-                nn.Linear(64, head_width),
-            )
-            _zero_init(self.gate[-1])
+            head_width = width // num_heads
+            self.gate = _mlp(head_width, 64, head_width, norm=False, zero=True)
 
     def forward(
         self, query: Tensor, source: Tensor, rotary: tuple[Tensor, Tensor] | None = None
     ) -> Tensor:
-        q = self.query(self.norm(query))
-        k, v = self.key_value(self.source_norm(source)).chunk(2, dim=-1)
-        q, k, v = (x.unflatten(-1, (self.heads, -1)).transpose(-2, -3) for x in (q, k, v))
+        q = self.query_proj(self.norm(query))
+        k, v = self.kv_proj(self.source_norm(source)).chunk(2, dim=-1)
+        q, k, v = (x.unflatten(-1, (self.num_heads, -1)).transpose(-2, -3) for x in (q, k, v))
         if rotary:
             q, k = rotate(q, rotary), rotate(k, rotary)
-        q = F.rms_norm(q, (q.size(-1),), eps=1e-6)
-        k = F.rms_norm(k, (k.size(-1),), eps=1e-6)
+        q, k = (F.rms_norm(x, x.shape[-1:], eps=1e-6) for x in (q, k))
         if self.scaling == "gated":
             q = q * (1 + self.gate(q).tanh())
         if self.scaling != "none":
             q = q * (self.head_scale.to(q.dtype) * log(source.size(-2)))
         update = _sdpa(q, k, v)
-        query = query + self.output(update.transpose(-2, -3).flatten(-2))
+        query = query + self.out_proj(update.transpose(-2, -3).flatten(-2))
         return query + self.ff(query)
 
 
@@ -113,14 +105,19 @@ class NanoKumo(nn.Module):
         path = resolve_checkpoint(model)
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
         net = cls(**checkpoint["model_kwargs"])
-        net.load_state_dict(checkpoint["model"])
+        # Release v0.1.0 names the attention projections `query`, `key_value`, and `output`.
+        legacy = {".query.": ".query_proj.", ".key_value.": ".kv_proj.", ".output.": ".out_proj."}
+        state = checkpoint["model"]
+        for old, new in legacy.items():
+            state = {name.replace(old, new): value for name, value in state.items()}
+        net.load_state_dict(state)
         return net.to(device).eval()
 
     def __init__(
         self,
         num_classes: int = 3,
         width: int = 32,
-        heads: int = 4,
+        num_heads: int = 4,
         table_layers: int = 2,
         icl_layers: int = 2,
         inducing_points: int = 16,
@@ -129,64 +126,52 @@ class NanoKumo(nn.Module):
         super().__init__()
         assert num_classes >= 2, "At least two output classes are required"
         assert (
-            width > 0 and heads > 0 and width % (2 * heads) == 0
+            width > 0 and num_heads > 0 and width % (2 * num_heads) == 0
         ), "Each head must have a positive even width"
         assert min(table_layers, icl_layers, inducing_points, frequencies) > 0
         self.num_classes = num_classes
-        self.head_width = width // heads
+        self.head_width = width // num_heads
 
-        # Stage 1: circular Fourier cell embedding + missingness + support cell labels.
+        # Cell embedding: circular Fourier features + missingness + support cell labels.
         self.frequencies = nn.Parameter(torch.randn(3, frequencies))
         self.cell_project = nn.Linear(2 * frequencies, width)
         self.missing_project = nn.Linear(3, width, bias=False)
         self.cell_label = nn.Embedding(num_classes, width)
 
-        # Stage 2: interleaved induced column attention and rotary within-row mixing.
+        # Table encoder: interleaved induced column attention and rotary within-row mixing.
         self.inducing = nn.Parameter(torch.randn(table_layers, inducing_points, width) * 0.02)
         self.readouts = nn.Parameter(torch.randn(4, width) * 0.02)
         self.column_read = nn.ModuleList(
-            AttentionBlock(width, heads, "log") for _ in range(table_layers)
+            AttentionBlock(width, num_heads, "log") for _ in range(table_layers)
         )
-        self.column_write = nn.ModuleList(AttentionBlock(width, heads) for _ in range(table_layers))
+        self.column_write = nn.ModuleList(
+            AttentionBlock(width, num_heads) for _ in range(table_layers)
+        )
         self.row_mix = nn.ModuleList(
-            AttentionBlock(width, heads, "gated") for _ in range(table_layers)
+            AttentionBlock(width, num_heads, "gated") for _ in range(table_layers)
         )
 
-        # Stage 3: support-only row ICL and prediction head.
+        # In-context learning: support-only row attention and prediction head.
         row_width = 4 * width
         self.row_norm = nn.RMSNorm(width)
         self.row_label = nn.Embedding(num_classes, row_width)
-        self.icl = nn.ModuleList(AttentionBlock(row_width, heads, "log") for _ in range(icl_layers))
-        self.head = nn.Sequential(
-            nn.RMSNorm(row_width),
-            nn.Linear(row_width, 2 * row_width),
-            nn.GELU(),
-            nn.Linear(2 * row_width, num_classes),
+        self.icl = nn.ModuleList(
+            AttentionBlock(row_width, num_heads, "log") for _ in range(icl_layers)
         )
+        self.head = _mlp(row_width, 2 * row_width, num_classes)
 
     def _embed_cells(self, x: Tensor, y_support: Tensor) -> Tensor:
-        rows, columns = x.shape[1], x.shape[2]
         support = y_support.shape[1]
         missing = x.isnan()
-        observed = (~missing[:, :support]).sum(dim=1, keepdim=True)
-        total = (
-            x[:, :support]
-            .masked_fill(missing[:, :support], 0)
-            .sum(dim=1, keepdim=True, dtype=torch.float32)
-        )
-        mean = (total / observed.clamp_min(1)).to(x.dtype)
+        mean = x[:, :support].float().nanmean(dim=1, keepdim=True).nan_to_num(0).to(x.dtype)
         values = torch.where(missing, mean, x)
 
-        indices = (
-            torch.arange(columns, device=x.device)[:, None]
-            + x.new_tensor([0, 1, 3], dtype=torch.long)
-        ) % columns
-        angles = values[..., indices, None].float() * self.frequencies.float()
+        angles = _group(values)[..., None].float() * self.frequencies.float()
         fourier = torch.cat((angles.sin(), angles.cos()), dim=-1).to(values.dtype)
         cells = self.cell_project(fourier).sum(dim=-2)
-        cells = cells + self.missing_project(missing[..., indices].to(cells.dtype))
-        cell_labels = F.pad(self.cell_label(y_support).to(cells.dtype), (0, 0, 0, rows - support))
-        return cells + cell_labels.unsqueeze(-2)
+        cells = cells + self.missing_project(_group(missing).to(cells.dtype))
+        cells[:, :support] += self.cell_label(y_support).to(cells.dtype).unsqueeze(-2)
+        return cells
 
     def _encode_table(self, cells: Tensor, support: int) -> Tensor:
         batch, rows, columns, _ = cells.shape
@@ -214,15 +199,12 @@ class NanoKumo(nn.Module):
         return readouts
 
     def _run_icl(self, readouts: Tensor, y_support: Tensor) -> Tensor:
-        rows, support = readouts.shape[1], y_support.shape[1]
+        support = y_support.shape[1]
         encoded = self.row_norm(readouts).to(readouts.dtype).flatten(-2)
-        encoded = encoded + F.pad(
-            self.row_label(y_support).to(encoded.dtype), (0, 0, 0, rows - support)
-        )
-        for index, block in enumerate(self.icl):
-            context = encoded[:, :support]
-            query = encoded[:, support:] if index == len(self.icl) - 1 else encoded
-            encoded = block(query, context)
+        encoded[:, :support] += self.row_label(y_support).to(encoded.dtype)
+        for block in self.icl[:-1]:
+            encoded = block(encoded, encoded[:, :support])
+        encoded = self.icl[-1](encoded[:, support:], encoded[:, :support])
 
         present = F.one_hot(y_support, num_classes=self.num_classes).any(dim=1)
         return self.head(encoded).masked_fill(~present[:, None, :], -torch.inf)
@@ -235,12 +217,8 @@ class NanoKumo(nn.Module):
         assert x.ndim == 3 and x.is_floating_point(), "Expected floating [B, S+Q, C] features"
         batch, rows, columns = x.shape
         assert y_support.ndim == 2 and y_support.shape[0] == batch
-        assert y_support.dtype == torch.long, "Expected integer support labels of dtype long"
         support = y_support.shape[1]
         assert batch > 0 and columns > 0 and 0 < support < rows
-        assert (
-            (0 <= y_support) & (y_support < self.num_classes)
-        ).all(), "Support labels out of range"
         assert not torch.isinf(x).any(), "Features may contain NaNs but must not contain infinities"
 
         cells = self._embed_cells(x, y_support)
@@ -284,22 +262,10 @@ def resolve_checkpoint(model: str | Path, cache_dir: Path = CACHE_DIR) -> Path:
     cached = cache_dir / CHECKPOINT_RELEASE / filename
     if not cached.exists():
         cached.parent.mkdir(parents=True, exist_ok=True)
-        with (
-            urllib.request.urlopen(CHECKPOINT_URL.format(filename=filename), timeout=60) as src,
-            tempfile.NamedTemporaryFile(
-                dir=cached.parent, prefix=f"{filename}.", suffix=".tmp", delete=False
-            ) as dst,
-        ):
-            shutil.copyfileobj(src, dst)
-            tmp_path = Path(dst.name)
-        digest = _sha256(tmp_path)
-        if digest != expected_sha256:
-            tmp_path.unlink()
-            raise ValueError(
-                f"Downloaded {filename} SHA-256 mismatch: expected {expected_sha256}, got {digest}"
-            )
-        tmp_path.replace(cached)
-        return cached
+        # Downloads to a temporary file and moves it into place only if its hash matches.
+        # Unlike urlopen(timeout=60), it sets no timeout: a stalled connection hangs.
+        url = CHECKPOINT_URL.format(filename=filename)
+        torch.hub.download_url_to_file(url, str(cached), hash_prefix=expected_sha256)
     digest = _sha256(cached)
     if digest != expected_sha256:
         raise ValueError(
