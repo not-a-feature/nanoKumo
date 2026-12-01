@@ -1,274 +1,400 @@
 {
   "nanokumo-medium": {
     "0": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "3af9468aab26db35459a0b23ed8b2d95a53f9cf65cc076b6c5bf978e92e70aa6",
       "bf16": true,
-      "eval_peak_vram_mb": 2678.345703125,
+      "eval_peak_vram_mb": 2371.85546875,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 2032502,
-      "peak_vram_mb": 2468.57763671875,
+      "optimizer": "muon",
+      "params": 2039382,
+      "peak_vram_mb": 12632.96728515625,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "kumo-stage1": 160000
       },
-      "sec_per_1k_steps": 196.72444052095526,
+      "sec_per_1k_steps": 674.9191994723864,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2468.57763671875,
-      "train_time_s": 983.6222026047762
+      "train_peak_vram_mb": 12632.96728515625,
+      "train_time_s": 3374.595997361932,
+      "training_prior": {
+        "class_limit": 10,
+        "classification_stage": 1,
+        "loader_sha256": "771a72558164fbe77f5ca1f0768382ce6b68c4a2d6179d2cc03b018b09573d6e",
+        "name": "kumo-stage1",
+        "nvidia_revision": "3a487949e8ef16b22646f36bdfbae9c52344653b",
+        "prior_sha256": "18367e3fe450aee5fbc6a0ec12b510562a8842edd78c0606c25e423091fee069",
+        "rows": 1024,
+        "support_fraction": [
+          0.3,
+          0.9
+        ]
+      },
+      "weight_decay": 0.1
     },
     "1": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "3af9468aab26db35459a0b23ed8b2d95a53f9cf65cc076b6c5bf978e92e70aa6",
       "bf16": true,
-      "eval_peak_vram_mb": 2678.345703125,
+      "eval_peak_vram_mb": 2371.85546875,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 2032502,
-      "peak_vram_mb": 2468.57763671875,
+      "optimizer": "muon",
+      "params": 2039382,
+      "peak_vram_mb": 12632.96728515625,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "kumo-stage1": 160000
       },
-      "sec_per_1k_steps": 186.22467952438166,
+      "sec_per_1k_steps": 688.059318474587,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2468.57763671875,
-      "train_time_s": 931.1233976219082
+      "train_peak_vram_mb": 12632.96728515625,
+      "train_time_s": 3440.2965923729353,
+      "training_prior": {
+        "class_limit": 10,
+        "classification_stage": 1,
+        "loader_sha256": "771a72558164fbe77f5ca1f0768382ce6b68c4a2d6179d2cc03b018b09573d6e",
+        "name": "kumo-stage1",
+        "nvidia_revision": "3a487949e8ef16b22646f36bdfbae9c52344653b",
+        "prior_sha256": "18367e3fe450aee5fbc6a0ec12b510562a8842edd78c0606c25e423091fee069",
+        "rows": 1024,
+        "support_fraction": [
+          0.3,
+          0.9
+        ]
+      },
+      "weight_decay": 0.1
     },
     "2": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "3af9468aab26db35459a0b23ed8b2d95a53f9cf65cc076b6c5bf978e92e70aa6",
       "bf16": true,
-      "eval_peak_vram_mb": 2678.345703125,
+      "eval_peak_vram_mb": 2371.85546875,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 2032502,
-      "peak_vram_mb": 2468.57763671875,
+      "optimizer": "muon",
+      "params": 2039382,
+      "peak_vram_mb": 12632.96728515625,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "kumo-stage1": 160000
       },
-      "sec_per_1k_steps": 186.91196796703153,
+      "sec_per_1k_steps": 681.3160736509599,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2468.57763671875,
-      "train_time_s": 934.5598398351576
+      "train_peak_vram_mb": 12632.96728515625,
+      "train_time_s": 3406.5803682547994,
+      "training_prior": {
+        "class_limit": 10,
+        "classification_stage": 1,
+        "loader_sha256": "771a72558164fbe77f5ca1f0768382ce6b68c4a2d6179d2cc03b018b09573d6e",
+        "name": "kumo-stage1",
+        "nvidia_revision": "3a487949e8ef16b22646f36bdfbae9c52344653b",
+        "prior_sha256": "18367e3fe450aee5fbc6a0ec12b510562a8842edd78c0606c25e423091fee069",
+        "rows": 1024,
+        "support_fraction": [
+          0.3,
+          0.9
+        ]
+      },
+      "weight_decay": 0.1
     }
   },
   "nanokumo-small": {
     "0": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "3af9468aab26db35459a0b23ed8b2d95a53f9cf65cc076b6c5bf978e92e70aa6",
       "bf16": true,
-      "eval_peak_vram_mb": 1936.20849609375,
+      "eval_peak_vram_mb": 2351.791015625,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 357162,
-      "peak_vram_mb": 936.3994140625,
+      "optimizer": "muon",
+      "params": 362622,
+      "peak_vram_mb": 3507.59423828125,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "kumo-stage1": 160000
       },
-      "sec_per_1k_steps": 138.80729100916068,
+      "sec_per_1k_steps": 269.08616879461334,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 936.3994140625,
-      "train_time_s": 694.0364550458035
+      "train_peak_vram_mb": 3507.59423828125,
+      "train_time_s": 1345.4308439730667,
+      "training_prior": {
+        "class_limit": 10,
+        "classification_stage": 1,
+        "loader_sha256": "771a72558164fbe77f5ca1f0768382ce6b68c4a2d6179d2cc03b018b09573d6e",
+        "name": "kumo-stage1",
+        "nvidia_revision": "3a487949e8ef16b22646f36bdfbae9c52344653b",
+        "prior_sha256": "18367e3fe450aee5fbc6a0ec12b510562a8842edd78c0606c25e423091fee069",
+        "rows": 1024,
+        "support_fraction": [
+          0.3,
+          0.9
+        ]
+      },
+      "weight_decay": 0.1
     },
     "1": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "3af9468aab26db35459a0b23ed8b2d95a53f9cf65cc076b6c5bf978e92e70aa6",
       "bf16": true,
-      "eval_peak_vram_mb": 1936.20849609375,
+      "eval_peak_vram_mb": 2351.791015625,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 357162,
-      "peak_vram_mb": 936.3994140625,
+      "optimizer": "muon",
+      "params": 362622,
+      "peak_vram_mb": 3507.59423828125,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "kumo-stage1": 160000
       },
-      "sec_per_1k_steps": 129.52961084493435,
+      "sec_per_1k_steps": 275.7800556277856,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 936.3994140625,
-      "train_time_s": 647.6480542246718
+      "train_peak_vram_mb": 3507.59423828125,
+      "train_time_s": 1378.9002781389281,
+      "training_prior": {
+        "class_limit": 10,
+        "classification_stage": 1,
+        "loader_sha256": "771a72558164fbe77f5ca1f0768382ce6b68c4a2d6179d2cc03b018b09573d6e",
+        "name": "kumo-stage1",
+        "nvidia_revision": "3a487949e8ef16b22646f36bdfbae9c52344653b",
+        "prior_sha256": "18367e3fe450aee5fbc6a0ec12b510562a8842edd78c0606c25e423091fee069",
+        "rows": 1024,
+        "support_fraction": [
+          0.3,
+          0.9
+        ]
+      },
+      "weight_decay": 0.1
     },
     "2": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "3af9468aab26db35459a0b23ed8b2d95a53f9cf65cc076b6c5bf978e92e70aa6",
       "bf16": true,
-      "eval_peak_vram_mb": 1936.20849609375,
+      "eval_peak_vram_mb": 2351.791015625,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 357162,
-      "peak_vram_mb": 936.3994140625,
+      "optimizer": "muon",
+      "params": 362622,
+      "peak_vram_mb": 3507.59423828125,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "kumo-stage1": 160000
       },
-      "sec_per_1k_steps": 129.59129403179978,
+      "sec_per_1k_steps": 286.0949806837365,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 936.3994140625,
-      "train_time_s": 647.9564701589989
+      "train_peak_vram_mb": 3507.59423828125,
+      "train_time_s": 1430.4749034186825,
+      "training_prior": {
+        "class_limit": 10,
+        "classification_stage": 1,
+        "loader_sha256": "771a72558164fbe77f5ca1f0768382ce6b68c4a2d6179d2cc03b018b09573d6e",
+        "name": "kumo-stage1",
+        "nvidia_revision": "3a487949e8ef16b22646f36bdfbae9c52344653b",
+        "prior_sha256": "18367e3fe450aee5fbc6a0ec12b510562a8842edd78c0606c25e423091fee069",
+        "rows": 1024,
+        "support_fraction": [
+          0.3,
+          0.9
+        ]
+      },
+      "weight_decay": 0.1
     }
   },
   "nanotabicl": {
     "0": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "76137689cc4e7c3b0e02f386500ebf75e1489a38c6d5b44a315d15bb9f83cc1e",
       "bf16": true,
-      "eval_peak_vram_mb": 61879.7734375,
+      "eval_peak_vram_mb": 62990.1875,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 2015722,
-      "peak_vram_mb": 2324.07275390625,
+      "optimizer": "muon",
+      "params": 5693342,
+      "peak_vram_mb": 291.26123046875,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "icl-dump": 160000
       },
-      "sec_per_1k_steps": 185.32287538077216,
+      "sec_per_1k_steps": 211.63699150164612,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2324.07275390625,
-      "train_time_s": 926.6143769038608
+      "train_peak_vram_mb": 291.26123046875,
+      "train_time_s": 1058.1849575082306,
+      "training_prior": {
+        "class_limit": 2,
+        "features": 5,
+        "icl_revision": "4a7f9c7648f05c3efb34555e088105405a707469",
+        "name": "icl-dump",
+        "pfn_dump_sha256": "410707b2205cf3bb4d9587fb79a7778e9cd0f1101d8daee81226ba5d40c70823",
+        "prior_sha256": "b64bb260feef0841151178272d5921703c7286e498f92e1654d992fb501c13f3",
+        "rows": 150
+      },
+      "weight_decay": 0.1
     },
     "1": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "76137689cc4e7c3b0e02f386500ebf75e1489a38c6d5b44a315d15bb9f83cc1e",
       "bf16": true,
-      "eval_peak_vram_mb": 61879.7734375,
+      "eval_peak_vram_mb": 62990.1875,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 2015722,
-      "peak_vram_mb": 2324.07275390625,
+      "optimizer": "muon",
+      "params": 5693342,
+      "peak_vram_mb": 291.26123046875,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "icl-dump": 160000
       },
-      "sec_per_1k_steps": 177.69578453383875,
+      "sec_per_1k_steps": 221.0630964267999,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2324.07275390625,
-      "train_time_s": 888.4789226691937
+      "train_peak_vram_mb": 291.26123046875,
+      "train_time_s": 1105.3154821339995,
+      "training_prior": {
+        "class_limit": 2,
+        "features": 5,
+        "icl_revision": "4a7f9c7648f05c3efb34555e088105405a707469",
+        "name": "icl-dump",
+        "pfn_dump_sha256": "410707b2205cf3bb4d9587fb79a7778e9cd0f1101d8daee81226ba5d40c70823",
+        "prior_sha256": "b64bb260feef0841151178272d5921703c7286e498f92e1654d992fb501c13f3",
+        "rows": 150
+      },
+      "weight_decay": 0.1
     },
     "2": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "76137689cc4e7c3b0e02f386500ebf75e1489a38c6d5b44a315d15bb9f83cc1e",
       "bf16": true,
-      "eval_peak_vram_mb": 61879.7734375,
+      "eval_peak_vram_mb": 62990.1875,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 2015722,
-      "peak_vram_mb": 2324.07275390625,
+      "optimizer": "muon",
+      "params": 5693342,
+      "peak_vram_mb": 291.26123046875,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "icl-dump": 160000
       },
-      "sec_per_1k_steps": 177.56147504905238,
+      "sec_per_1k_steps": 216.72056015906855,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2324.07275390625,
-      "train_time_s": 887.8073752452619
+      "train_peak_vram_mb": 291.26123046875,
+      "train_time_s": 1083.6028007953428,
+      "training_prior": {
+        "class_limit": 2,
+        "features": 5,
+        "icl_revision": "4a7f9c7648f05c3efb34555e088105405a707469",
+        "name": "icl-dump",
+        "pfn_dump_sha256": "410707b2205cf3bb4d9587fb79a7778e9cd0f1101d8daee81226ba5d40c70823",
+        "prior_sha256": "b64bb260feef0841151178272d5921703c7286e498f92e1654d992fb501c13f3",
+        "rows": 150
+      },
+      "weight_decay": 0.1
     }
   },
   "nanotabpfn": {
     "0": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "15f3c2bab4aac41bc57a87ef8e088fd75e40bf291dcbbd9cb622924e0ca6dcac",
       "bf16": true,
-      "eval_peak_vram_mb": 1875.46337890625,
+      "eval_peak_vram_mb": 1872.14501953125,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 357610,
-      "peak_vram_mb": 2086.173828125,
+      "optimizer": "muon",
+      "params": 358382,
+      "peak_vram_mb": 154.30908203125,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "pfn-dump": 160000
       },
-      "sec_per_1k_steps": 116.06168842420448,
+      "sec_per_1k_steps": 87.65142387114466,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2086.173828125,
-      "train_time_s": 580.3084421210224
+      "train_peak_vram_mb": 154.30908203125,
+      "train_time_s": 438.25711935572326,
+      "training_prior": {
+        "class_limit": 2,
+        "features": 5,
+        "name": "pfn-dump",
+        "pfn_dump_sha256": "410707b2205cf3bb4d9587fb79a7778e9cd0f1101d8daee81226ba5d40c70823",
+        "rows": 150
+      },
+      "weight_decay": 0.1
     },
     "1": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "15f3c2bab4aac41bc57a87ef8e088fd75e40bf291dcbbd9cb622924e0ca6dcac",
       "bf16": true,
-      "eval_peak_vram_mb": 1877.17431640625,
+      "eval_peak_vram_mb": 1872.14501953125,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 357610,
-      "peak_vram_mb": 2087.884765625,
+      "optimizer": "muon",
+      "params": 358382,
+      "peak_vram_mb": 154.30908203125,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "pfn-dump": 160000
       },
-      "sec_per_1k_steps": 107.40779334558174,
+      "sec_per_1k_steps": 90.19080291078426,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2087.884765625,
-      "train_time_s": 537.0389667279087
+      "train_peak_vram_mb": 154.30908203125,
+      "train_time_s": 450.9540145539213,
+      "training_prior": {
+        "class_limit": 2,
+        "features": 5,
+        "name": "pfn-dump",
+        "pfn_dump_sha256": "410707b2205cf3bb4d9587fb79a7778e9cd0f1101d8daee81226ba5d40c70823",
+        "rows": 150
+      },
+      "weight_decay": 0.1
     },
     "2": {
-      "bank_sha256": "057e92bbdc33176a75e770d71323bac1026cd00805a9ce30d9251652b415ae9d",
+      "bank_sha256": "15f3c2bab4aac41bc57a87ef8e088fd75e40bf291dcbbd9cb622924e0ca6dcac",
       "bf16": true,
-      "eval_peak_vram_mb": 1878.88525390625,
+      "eval_peak_vram_mb": 1872.14501953125,
       "gpu_name": "NVIDIA H100 80GB HBM3",
       "lr": 0.0003,
-      "manifest_sha256": "5d1ec498cf7571fcdd68cdbea2b2e9d6a0967998aaecf65054ebe870a9cab4cd",
+      "manifest_sha256": "869713749075cf7a99ec17f600d9d40af0dd1f359ab4acf3cf8a50facf15b614",
+      "max_classes": 14,
       "microbatch_size": 4,
-      "params": 357610,
-      "peak_vram_mb": 2089.595703125,
+      "optimizer": "muon",
+      "params": 358382,
+      "peak_vram_mb": 154.30908203125,
       "recipe_episode_counts": {
-        "categorical": 32096,
-        "dense_wide": 27744,
-        "sparse_wide": 18784,
-        "standard": 81376
+        "pfn-dump": 160000
       },
-      "sec_per_1k_steps": 107.124290935928,
+      "sec_per_1k_steps": 103.73776450273581,
       "steps": 5000,
       "torch_version": "2.9.1+cu128",
-      "train_peak_vram_mb": 2089.595703125,
-      "train_time_s": 535.62145467964
+      "train_peak_vram_mb": 154.30908203125,
+      "train_time_s": 518.688822513679,
+      "training_prior": {
+        "class_limit": 2,
+        "features": 5,
+        "name": "pfn-dump",
+        "pfn_dump_sha256": "410707b2205cf3bb4d9587fb79a7778e9cd0f1101d8daee81226ba5d40c70823",
+        "rows": 150
+      },
+      "weight_decay": 0.1
     }
   }
 }

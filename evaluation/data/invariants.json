@@ -1,17 +1,21 @@
 {
   "medium": {
     "absent_class_max_prob": 0.0,
-    "pruned_grad_max_diff": 4.172325134277344e-07,
-    "pruned_logit_max_diff": 1.6391277313232422e-07,
-    "query_batch_max_diff": 1.1920928955078125e-07,
+    "bf16_pruned_grad_max_diff": 0.009744949638843536,
+    "bf16_pruned_logit_max_diff": 0.01171875,
+    "pruned_grad_max_diff": 4.023313522338867e-07,
+    "pruned_logit_max_diff": 2.682209014892578e-07,
+    "query_batch_max_diff": 1.043081283569336e-07,
     "query_nan_isolation_max_diff": 0.0,
     "query_perm_max_diff": 0.0
   },
   "small": {
     "absent_class_max_prob": 0.0,
-    "pruned_grad_max_diff": 1.4901161193847656e-07,
-    "pruned_logit_max_diff": 1.1920928955078125e-07,
-    "query_batch_max_diff": 5.960464477539063e-08,
+    "bf16_pruned_grad_max_diff": 0.0078125,
+    "bf16_pruned_logit_max_diff": 0.00634765625,
+    "pruned_grad_max_diff": 3.5762786865234375e-07,
+    "pruned_logit_max_diff": 1.955777406692505e-07,
+    "query_batch_max_diff": 2.9802322387695312e-08,
     "query_nan_isolation_max_diff": 0.0,
     "query_perm_max_diff": 0.0
   }

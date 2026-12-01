@@ -5,8 +5,6 @@ import pandas as pd
 import torch
 from pandas.api.types import is_bool_dtype, is_extension_array_dtype, is_numeric_dtype
 from sklearn.base import BaseEstimator, ClassifierMixin
-from sklearn.compose import ColumnTransformer
-from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OrdinalEncoder, StandardScaler
 from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_is_fitted
@@ -28,9 +26,12 @@ def _nullable_to_nan(frame: pd.DataFrame) -> pd.DataFrame:
     normalize = [
         (column, dtype)
         for column, dtype in frame.dtypes.items()
-        if is_extension_array_dtype(dtype)
-        or dtype == object
-        or (dtype.kind == "f" and dtype != np.float64)
+        if not isinstance(dtype, pd.CategoricalDtype)
+        and (
+            is_extension_array_dtype(dtype)
+            or dtype == object
+            or (dtype.kind == "f" and dtype != np.float64)
+        )
     ]
     if not normalize:
         return frame
@@ -52,6 +53,12 @@ def _nullable_to_nan(frame: pd.DataFrame) -> pd.DataFrame:
     return frame
 
 
+def _format_category(value: object) -> str:
+    if isinstance(value, (float, np.floating)) and value.is_integer():
+        return str(int(value))
+    return str(value)
+
+
 def _normalize_categoricals(
     frame: pd.DataFrame, columns: pd.Index
 ) -> pd.DataFrame:
@@ -61,7 +68,7 @@ def _normalize_categoricals(
     for column in columns:
         series = frame[column]
         if isinstance(series.dtype, pd.CategoricalDtype):
-            categories = [str(value) for value in series.cat.categories]
+            categories = [_format_category(value) for value in series.cat.categories]
             frame[column] = np.array(
                 [np.nan if code < 0 else categories[code] for code in series.cat.codes],
                 dtype=object,
@@ -71,17 +78,70 @@ def _normalize_categoricals(
         missing = pd.isna(values)
         normalized = np.empty(len(values), dtype=object)
         normalized[missing] = np.nan
-        if series.dtype.kind == "f":
-            normalized[~missing] = [
-                str(int(value))
-                if isinstance(value, (float, np.floating)) and value.is_integer()
-                else str(value)
-                for value in values[~missing]
-            ]
-        else:
-            normalized[~missing] = [str(value) for value in values[~missing]]
+        normalized[~missing] = [_format_category(value) for value in values[~missing]]
         frame[column] = normalized
     return frame
+
+
+def _fit_preprocess(
+    frame: pd.DataFrame,
+) -> tuple[pd.Index, np.ndarray, OrdinalEncoder | None, StandardScaler, np.ndarray]:
+    assert frame.columns.is_unique, "Feature column names must be unique"
+    # A column missing throughout support carries no fitted scale.
+    columns = frame.columns[frame.notna().any()]
+    assert len(columns) > 0, "No feature is observed in support"
+    observed = _nullable_to_nan(frame.loc[:, columns])
+    categorical = ~observed.columns.isin(
+        observed.select_dtypes(include="number").columns
+    )
+    cat_cols = columns[categorical]
+    observed = _normalize_categoricals(observed, cat_cols)
+
+    encoded = np.empty((len(observed), len(columns)), dtype=np.float64)
+    if categorical.any():
+        encoder = OrdinalEncoder(
+            handle_unknown="use_encoded_value",
+            unknown_value=-1,
+            encoded_missing_value=-1,
+        )
+        encoded[:, categorical] = encoder.fit_transform(
+            observed.loc[:, cat_cols].to_numpy(dtype=object)
+        )
+    else:
+        encoder = None
+    if (~categorical).any():
+        encoded[:, ~categorical] = observed.loc[:, ~categorical].to_numpy(
+            dtype=np.float64
+        )
+
+    scaler = StandardScaler()
+    scaler.fit(encoded)
+    scaler.scale_ = np.where(scaler.var_ > 0, np.sqrt(scaler.var_) + 1e-6, 1.0)
+    support = np.clip(scaler.transform(encoded), -100.0, 100.0)
+    return columns, categorical, encoder, scaler, support
+
+
+def _transform_preprocess(
+    frame: pd.DataFrame,
+    columns: pd.Index,
+    categorical: np.ndarray,
+    encoder: OrdinalEncoder | None,
+    scaler: StandardScaler,
+) -> np.ndarray:
+    cat_cols = columns[categorical]
+    observed = _nullable_to_nan(frame.loc[:, columns])
+    observed = _normalize_categoricals(observed, cat_cols)
+
+    encoded = np.empty((len(observed), len(columns)), dtype=np.float64)
+    if encoder is not None:
+        encoded[:, categorical] = encoder.transform(
+            observed.loc[:, cat_cols].to_numpy(dtype=object)
+        )
+    if (~categorical).any():
+        encoded[:, ~categorical] = observed.loc[:, ~categorical].to_numpy(
+            dtype=np.float64
+        )
+    return np.clip(scaler.transform(encoded), -100.0, 100.0)
 
 
 class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
@@ -122,37 +182,12 @@ class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
         assert 2 <= len(classes) <= model.num_classes, (
             f"Checkpoint supports 2 to {model.num_classes} classes, got {len(classes)}"
         )
-        # A column missing throughout support carries no fitted scale.
-        columns = frame.columns[frame.notna().any()]
-        assert len(columns) > 0, "No feature is observed in support"
-        observed = _nullable_to_nan(frame.loc[:, columns])
-        categorical = ~observed.columns.isin(
-            observed.select_dtypes(include="number").columns
-        )
-        observed = _normalize_categoricals(observed, columns[categorical])
-        encoder = ColumnTransformer(
-            [
-                (
-                    "categorical",
-                    OrdinalEncoder(
-                        handle_unknown="use_encoded_value",
-                        unknown_value=-1,
-                        encoded_missing_value=np.nan,
-                    ),
-                    categorical,
-                )
-            ],
-            remainder="passthrough",
-        )
-        preprocess = make_pipeline(encoder, StandardScaler())
-        preprocess.fit(observed)
-        scaler = preprocess[-1]
-        scaler.scale_ = np.where(scaler.var_ > 0, np.sqrt(scaler.var_) + 1e-6, 1.0)
-        support = np.clip(
-            np.asarray(preprocess.transform(observed), dtype=np.float64), -100.0, 100.0
-        )
+        columns, categorical, encoder, scaler, support = _fit_preprocess(frame)
         x_support = torch.as_tensor(support, dtype=torch.float32, device=self.device)
         y_support = torch.as_tensor(labels, dtype=torch.long, device=self.device)[None]
+        categorical_mask = torch.as_tensor(
+            categorical, dtype=torch.bool, device=self.device
+        )[None]
 
         self.model_ = model
         self.classes_ = classes
@@ -166,8 +201,11 @@ class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
         elif hasattr(self, "feature_names_in_"):
             del self.feature_names_in_
         self.columns_ = columns
+        self.categorical_ = categorical
         self.categorical_columns_ = columns[categorical]
-        self.preprocess_ = preprocess
+        self.encoder_ = encoder
+        self.scaler_ = scaler
+        self.categorical_mask_ = categorical_mask
         self.x_support_ = x_support
         self.y_support_ = y_support
         return self
@@ -194,20 +232,13 @@ class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
                 frame = frame.set_axis(self.input_columns_, axis="columns")
         else:
             frame.columns = self.input_columns_
-        query_observed = _normalize_categoricals(
-            frame.loc[:, self.columns_], self.categorical_columns_
+        query = _transform_preprocess(
+            frame,
+            self.columns_,
+            self.categorical_,
+            self.encoder_,
+            self.scaler_,
         )
-        query_observed = _nullable_to_nan(query_observed)
-        query = np.clip(
-            np.asarray(self.preprocess_.transform(query_observed), dtype=np.float64),
-            -100.0,
-            100.0,
-        )
-        if len(self.categorical_columns_) > 0:
-            missing_categorical = (
-                query_observed.loc[:, self.categorical_columns_].isna().to_numpy()
-            )
-            query[:, : len(self.categorical_columns_)][missing_categorical] = np.nan
         probabilities = []
         for start in range(0, len(query), self.query_batch_size):
             batch = query[start : start + self.query_batch_size]
@@ -215,8 +246,11 @@ class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
                 batch, dtype=torch.float32, device=self.x_support_.device
             )
             x = torch.cat((self.x_support_, batch), dim=0)[None]
-            logits = self.model_(x, self.y_support_)[0, :, : len(self.classes_)]
-            probabilities.append(logits.softmax(dim=-1).float().cpu().numpy())
+            logits = self.model_(x, self.y_support_, self.categorical_mask_)[
+                0, :, : len(self.classes_)
+            ]
+            assert torch.isfinite(logits).all(), "Model produced non-finite logits"
+            probabilities.append(logits.float().softmax(dim=-1).cpu().numpy())
         return np.concatenate(probabilities, axis=0)
 
     def predict(self, X):

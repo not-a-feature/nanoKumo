@@ -40,12 +40,14 @@ python -m pip install ".[train]"
 python train/train.py --steps 100 --output nanokumo.pt
 ```
 
-Training draws synthetic classification episodes directly from [`open-tabular-priors`](https://github.com/not-a-feature/open-tabular-priors) using a four-recipe `TrainingMixture` (`weighted_prior_mixture`, weights `50:18:12:20`): standard continuous SCM (`50%`, 1:2 mixture of `GraphSCMPrior` and `FunctionalSCMPrior`), dense `WidePrior` (`18%`), sparse binary `WidePrior` (`12%`, `wide_zero_fraction=0.85`), and categorical-heavy mixed tree SCM (`20%`, `categorical_fraction=(0.45, 0.80)`), with `class_logit_scale=1.2` and uniform missingness rates up to `--missing-rate`. Each batch is standardized in `float64` with `scale + 1e-6` (`1.0` fallback on constant or all-`NaN` support columns) and `[-100, 100]` clipping preserving `NaN`s, then optimized with `AdamW` using decoupled parameter-group weight decay (`0.0` on Fourier frequencies, `RMSNorm` gains, and 1D biases; `0.01` on weights, tokens, and log-length scales).
+Training draws synthetic classification episodes from [`open-tabular-priors`](https://github.com/not-a-feature/open-tabular-priors). The recipes cover standard, dense wide, sparse wide (`wide_zero_fraction=0.85`), and categorical-heavy mixed tables in a `50:18:12:20` ratio. Each recipe uses the same mixture of graph, functional, and tree SCMs (`4:8:3`) with `class_logit_scale=1.2` and uniform missingness rates up to `--missing-rate`. The standard and wide recipes sample continuous, mixed, and all-categorical tables, with up to 10 values per categorical feature. All benchmark models train on the same bank of tables with 128–640 total rows and 2–14 target classes.
 
-Select a size preset with `--size small` (`width=32`, 2/2 layers, matching `nanoTabPFN`) or `--size medium` (`width=64`, 3/3 layers, matching `nanoTabICL`):
+Each batch is standardized using `float64` support statistics, with a scale of `1.0` for constant or all-missing support columns, and clipped to `[-100, 100]`. AdamW uses weight decay of `0.1` on the decay group and `0.0` on Fourier frequencies, normalization gains, and biases.
+
+Select `--size small` (`width=32`, 2 table layers, 2 ICL layers) or `--size medium` (`width=64`, 4 table layers, 5 ICL layers) for standalone nanoKumo training.
 
 ```sh
-python train/train.py --size medium --classes 10 --features 16 --support 96 --query 54 \
+python train/train.py --size medium --classes 14 --features 16 --support 96 --query 54 \
   --device cuda --batch-size 16 --steps 2500 --save-at 1000 --output medium.pt
 ```
 

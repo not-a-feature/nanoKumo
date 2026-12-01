@@ -13,10 +13,10 @@ from analyze import DATA, MODELS, _summarize_model, load_benchmark
 TEXT_WIDTH_IN = 6.69
 
 STYLES = {
-    "nanotabpfn": {"label": "nanoTabPFN (0.36M)", "color": "#b56810", "marker": "s", "ls": "--"},
-    "nanokumo-small": {"label": "nanoKumo-S (0.36M)", "color": "#176184", "marker": "o", "ls": "-"},
-    "nanotabicl": {"label": "nanoTabICL (2.02M)", "color": "#822453", "marker": "D", "ls": "-."},
-    "nanokumo-medium": {"label": "nanoKumo-M (2.03M)", "color": "#0e8a6d", "marker": "^", "ls": "-"},
+    "nanotabpfn": {"label": "nanoTabPFN", "color": "#b56810", "marker": "s", "ls": "--"},
+    "nanokumo-small": {"label": "nanoKumo-S", "color": "#176184", "marker": "o", "ls": "-"},
+    "nanotabicl": {"label": "nanoTabICL", "color": "#822453", "marker": "D", "ls": "-."},
+    "nanokumo-medium": {"label": "nanoKumo-M", "color": "#0e8a6d", "marker": "^", "ls": "-"},
 }
 
 BASELINES = (
@@ -88,6 +88,17 @@ def _rolling_mean(values: np.ndarray, window: int = 5) -> np.ndarray:
     )
 
 
+def _model_label(model: str, runs: dict) -> str:
+    seeds = runs[model]
+    params = seeds[min(seeds)]["run"]["params"]
+    return f'{STYLES[model]["label"]} ({params / 1e6:.2f}M)'
+
+
+def _include_y_range(ax: plt.Axes, low: float, high: float) -> None:
+    data_low, data_high = ax.get_ylim()
+    ax.set_ylim(min(low, data_low), max(high, data_high))
+
+
 def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     runs = loaded["runs"]
     binary_ids = loaded["binary_ids"]
@@ -126,7 +137,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
             marker=style["marker"],
             markersize=3.8,
             linewidth=1.4,
-            label=style["label"],
+            label=_model_label(model, runs),
         )
         if np.any(bin_sds > 0):
             ax_bin.fill_between(
@@ -194,19 +205,19 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_bin.set_title("(a) Binary ROC AUC")
     ax_bin.set_xlabel("Training time (s)")
     ax_bin.set_ylabel(f"Binary ROC AUC ({len(binary_ids)} tasks)")
-    ax_bin.set_ylim(0.48, 0.85)
+    _include_y_range(ax_bin, 0.48, 0.85)
     ax_bin.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_bin.spines[["top", "right"]].set_visible(False)
 
     ax_multi.set_title("(b) Multiclass log loss")
     ax_multi.set_xlabel("Training time (s)")
     ax_multi.set_ylabel(f"Multiclass log loss ({len(multi_ids)} tasks)")
-    ax_multi.set_ylim(0.22, 0.92)
+    _include_y_range(ax_multi, 0.22, 0.92)
     ax_multi.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_multi.spines[["top", "right"]].set_visible(False)
 
     final_step = str(max(int(s) for s in next(iter(summaries.values()))["steps"]))
-    # Small horizontal dodge separates overlapping 0.36M and ~2.02M error bars cleanly.
+    # Separate markers for models with similar parameter counts.
     x_dodge = {
         "nanotabpfn": -0.04,
         "nanokumo-small": 0.04,
@@ -251,8 +262,8 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_size.set_title(f"(c) Final AUC by model size (step {int(final_step):,})")
     ax_size.set_xlabel("Parameters (millions)")
     ax_size.set_ylabel(f"Binary ROC AUC ({len(binary_ids)} tasks)")
-    ax_size.set_xlim(0.0, 2.55)
-    ax_size.set_ylim(0.630, 0.792)
+    ax_size.set_xlim(0.0, max(2.55, ax_size.get_xlim()[1]))
+    _include_y_range(ax_size, 0.630, 0.792)
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
 
@@ -318,7 +329,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
                 marker=style["marker"],
                 markersize=3.8,
                 linewidth=1.4,
-                label=style["label"] if add_label else None,
+                label=_model_label(model, runs) if add_label else None,
             )
             if np.any(sds > 0):
                 ax.fill_between(times, means - sds, means + sds, color=style["color"], alpha=0.14)
@@ -333,14 +344,14 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     ax_f1.set_title("(a) Macro F1")
     ax_f1.set_xlabel("Training time (s)")
     ax_f1.set_ylabel(f"Macro F1 ({n_tasks} tasks)")
-    ax_f1.set_ylim(0.28, 0.78)
+    _include_y_range(ax_f1, 0.28, 0.78)
     ax_f1.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_f1.spines[["top", "right"]].set_visible(False)
 
     ax_ba.set_title("(b) Balanced accuracy")
     ax_ba.set_xlabel("Training time (s)")
     ax_ba.set_ylabel(f"Balanced accuracy ({n_tasks} tasks)")
-    ax_ba.set_ylim(0.38, 0.78)
+    _include_y_range(ax_ba, 0.38, 0.78)
     ax_ba.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_ba.spines[["top", "right"]].set_visible(False)
 
@@ -389,15 +400,15 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     ax_size.set_title(f"(c) Final macro F1 by model size (step {int(final_step):,})")
     ax_size.set_xlabel("Parameters (millions)")
     ax_size.set_ylabel(f"Macro F1 ({n_tasks} tasks)")
-    ax_size.set_xlim(0.0, 2.55)
-    ax_size.set_ylim(0.38, 0.66)
+    ax_size.set_xlim(0.0, max(2.55, ax_size.get_xlim()[1]))
+    _include_y_range(ax_size, 0.38, 0.66)
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
 
     ax_elo.set_title("(d) Elo rating (v1.5.0 pool)")
     ax_elo.set_xlabel("Training time (s)")
     ax_elo.set_ylabel(f"Elo ({n_tasks} tasks)")
-    ax_elo.set_ylim(480, 1400)
+    _include_y_range(ax_elo, 480, 1400)
     ax_elo.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_elo.spines[["top", "right"]].set_visible(False)
 
@@ -416,7 +427,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     plt.close(figure)
 
 
-def plot_scaling(scaling_path: Path, out_dir: Path) -> None:
+def plot_scaling(scaling_path: Path, out_dir: Path, runs: dict) -> None:
     payload = json.loads(scaling_path.read_text(encoding="utf-8"))
     records = payload["records"]
     figure = plt.figure(figsize=(TEXT_WIDTH_IN, 2.75), layout="none")
@@ -446,7 +457,7 @@ def plot_scaling(scaling_path: Path, out_dir: Path) -> None:
                     marker=style["marker"],
                     markersize=4.2,
                     linewidth=1.4,
-                    label=style["label"],
+                    label=_model_label(model, runs),
                 )
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
@@ -456,7 +467,7 @@ def plot_scaling(scaling_path: Path, out_dir: Path) -> None:
         ax.yaxis.set_major_formatter(ScalarFormatter())
         ax.yaxis.set_minor_formatter(NullFormatter())
         ax.set_yticks([2, 3, 4, 6, 8, 10])
-        ax.set_ylim(2.0, 10.2)
+        _include_y_range(ax, 2.0, 10.2)
         ax.set_title(title)
         ax.set_xlabel(xlabel)
         ax.grid(True, which="major", color="#e3e6eb", linewidth=0.65)
@@ -529,7 +540,7 @@ def _plot_dataset_grid(
                 marker=style["marker"],
                 markersize=2.4,
                 linewidth=1.05,
-                label=style["label"],
+                label=_model_label(model, runs),
             )
             if np.any(sd > 0):
                 ax.fill_between(steps, mean - sd, mean + sd, color=style["color"], alpha=0.12)
@@ -635,7 +646,7 @@ def main() -> None:
     plot_per_dataset(loaded, args.out)
     scaling_path = args.data / "scaling.json"
     assert scaling_path.is_file(), f"Missing scaling data: {scaling_path}"
-    plot_scaling(scaling_path, args.out)
+    plot_scaling(scaling_path, args.out, loaded["runs"])
     tbb_path = args.data / "tabbench_bio.json"
     assert tbb_path.is_file(), f"Missing TabBench-Bio data: {tbb_path}"
     plot_tabbench_bio_curves(tbb_path, loaded, args.out)

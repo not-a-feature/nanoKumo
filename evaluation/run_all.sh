@@ -20,7 +20,7 @@ STEPS="${STEPS:-500 1000 2000 3500 5000}"
 "$PYTHON" "$SCRIPTS/benchmark.py" prepare \
     --out "$OUT" --steps 5000 --batch-size 32 --data-seed 1729 --eval-seed 0 --max-support 512 --workers 8
 
-# 2. Train and evaluate all four size-matched models across seeds 0..2
+# 2. Train and evaluate all four models across seeds 0..2
 for MODEL in nanotabpfn nanokumo-small nanotabicl nanokumo-medium; do
     "$PYTHON" "$SCRIPTS/benchmark.py" train-eval \
         --out "$OUT" --model "$MODEL" --seeds 0 1 2 \
