@@ -17,9 +17,7 @@ from torch import Tensor
 
 from nanokumo.model import _sha256
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from train.train import PRIOR_SOURCES
-
+PRIOR_SOURCES = ("nanotabicl", "kumo-stage1")
 ROWS = 1024
 MIN_COLS, MAX_COLS = 2, 100
 SUPPORT_FRACTION = (0.3, 0.9)

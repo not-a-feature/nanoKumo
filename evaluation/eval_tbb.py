@@ -234,11 +234,24 @@ def _run_one(
     ]
     for dataset in datasets:
         command.extend(("--dataset", dataset))
+    frozen_reference = {}
+    if baseline and cache_dir:
+        version = f"v{baseline.removeprefix('v')}"
+        if version[1:].replace(".", "").isdigit():
+            reference = cache_dir / "releases" / version / "baseline.json"
+            if reference.is_file():
+                frozen_reference = json.loads(reference.read_text(encoding="utf-8"))
+                assert frozen_reference["tag"] == version
+                baseline = str(Path(frozen_reference["path"]).resolve(strict=True))
     if baseline:
         command.extend(("--baseline", baseline))
     if cache_dir:
         command.extend(("--cache-dir", str(cache_dir)))
     subprocess.run(command, env=env, check=True)
+    if frozen_reference:
+        produced = json.loads((output / "baseline.json").read_text(encoding="utf-8"))
+        assert produced["sha256"] == frozen_reference["sha256"], "Cached baseline digest mismatch"
+        _atomic_write_json(output / "baseline.json", frozen_reference)
 
 
 def _step_dir(run_dir: Path, model: str, seed: int, step: int) -> Path:
