@@ -20,8 +20,6 @@ from nanokumo.model import _sha256, resolve_checkpoint
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from benchmark import (
-    LEGACY_ICL_MODEL_KWARGS,
-    LEGACY_MAX_CLASSES,
     MODELS,
     _ICLAdapter,
     _PFNAdapter,
@@ -30,8 +28,6 @@ from benchmark import (
 )
 
 PREPROCESSING_VERSION = "order_preserving_minus1"
-GCM_DATASET = "OpenML-1106"
-GCM_CLASSES = 14
 
 # The TabBench-Bio cap_2000_n100 classification datasets used in the benchmark.
 DATASETS = (
@@ -54,7 +50,7 @@ DATASETS = (
     "OpenML-1083",
     "OpenML-1084",
     "OpenML-1088",
-    GCM_DATASET,
+    "OpenML-1106",
     "OpenML-1137",
     "OpenML-1138",
     "OpenML-1140",
@@ -68,21 +64,15 @@ DATASETS = (
     "local-BRCA_Evo2-VEP",
     "local-DeepLoc2-Fungi-ESM2",
 )
-LEGACY_DATASETS = tuple(dataset for dataset in DATASETS if dataset != GCM_DATASET)
 METRICS = ("accuracy", "balanced_accuracy", "f1_macro", "matthews_corrcoef")
 
 
 def _checkpoint_max_classes(kind: str, state: dict) -> int:
     if kind == "nanokumo":
         return state["model_kwargs"]["num_classes"]
-    if kind == "nanotabicl" and "model_kwargs" in state:
+    if kind == "nanotabicl":
         return state["model_kwargs"]["max_classes"]
-    return state["max_classes"] if "max_classes" in state else LEGACY_MAX_CLASSES
-
-
-def _default_datasets(kind: str, checkpoint: Path) -> tuple[str, ...]:
-    state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-    return DATASETS if _checkpoint_max_classes(kind, state) >= GCM_CLASSES else LEGACY_DATASETS
+    return state["max_classes"]
 
 
 class _AdapterClassifier(ClassifierMixin, BaseEstimator):
@@ -119,10 +109,7 @@ class _AdapterClassifier(ClassifierMixin, BaseEstimator):
         if self.kind == "nanotabpfn":
             adapter = _PFNAdapter(Path(self.model_file), max_classes)
         else:
-            model_kwargs = (
-                state["model_kwargs"] if "model_kwargs" in state else LEGACY_ICL_MODEL_KWARGS
-            )
-            adapter = _ICLAdapter(Path(self.model_file), model_kwargs)
+            adapter = _ICLAdapter(Path(self.model_file), state["model_kwargs"])
         adapter.load_state_dict(state["model"])
         self.model_ = adapter.to(self.device).eval()
         self.classes_ = classes
@@ -215,7 +202,7 @@ def _run_one(
         if kind == "nanokumo"
         else Path(checkpoint)
     ).resolve(strict=True)
-    datasets = datasets or _default_datasets(kind, ckpt)
+    datasets = datasets or DATASETS
     env = {
         **os.environ,
         "NANOKUMO_TBB_MODEL": kind,
@@ -247,24 +234,11 @@ def _run_one(
     ]
     for dataset in datasets:
         command.extend(("--dataset", dataset))
-    frozen_reference = {}
-    if baseline and cache_dir:
-        version = f"v{baseline.removeprefix('v')}"
-        if version[1:].replace(".", "").isdigit():
-            reference = cache_dir / "releases" / version / "baseline.json"
-            if reference.is_file():
-                frozen_reference = json.loads(reference.read_text(encoding="utf-8"))
-                assert frozen_reference["tag"] == version
-                baseline = str(Path(frozen_reference["path"]).resolve(strict=True))
     if baseline:
         command.extend(("--baseline", baseline))
     if cache_dir:
         command.extend(("--cache-dir", str(cache_dir)))
     subprocess.run(command, env=env, check=True)
-    if frozen_reference:
-        produced = json.loads((output / "baseline.json").read_text(encoding="utf-8"))
-        assert produced["sha256"] == frozen_reference["sha256"], "Cached baseline digest mismatch"
-        _atomic_write_json(output / "baseline.json", frozen_reference)
 
 
 def _step_dir(run_dir: Path, model: str, seed: int, step: int) -> Path:
@@ -289,7 +263,12 @@ def cmd_single(args: argparse.Namespace) -> None:
 
 
 def cmd_suite(args: argparse.Namespace) -> None:
-    assert args.query_batch_size > 0 and args.threads > 0
+    assert args.query_batch_size > 0 and args.threads > 0 and args.steps
+    local_baseline_sha = (
+        _sha256(Path(args.baseline))
+        if args.baseline and Path(args.baseline).is_file()
+        else None
+    )
     for model in args.models:
         kind = "nanokumo" if model.startswith("nanokumo-") else model
         model_file = (
@@ -297,34 +276,39 @@ def cmd_suite(args: argparse.Namespace) -> None:
             if kind == "nanotabpfn"
             else (args.icl_file if kind == "nanotabicl" else None)
         )
+        model_file_sha = _sha256(model_file) if model_file is not None else None
         for step in args.steps:
             for seed in args.seeds:
                 ckpt = args.run_dir / model / f"seed-{seed}" / "checkpoints" / f"step-{step:06d}.pt"
                 assert ckpt.is_file(), f"Missing checkpoint: {ckpt}"
                 ckpt_sha = _sha256(ckpt)
-                datasets = _default_datasets(kind, ckpt)
                 out_dir = _step_dir(args.run_dir, model, seed, step)
                 meta_path = out_dir / "tbb_meta.json"
                 if (
                     meta_path.is_file()
+                    and (out_dir / "baseline.json").is_file()
                     and (out_dir / "report" / "leaderboard.csv").is_file()
                     and (out_dir / "metrics" / "classification_metrics.csv").is_file()
                 ):
                     saved_meta = json.loads(meta_path.read_text(encoding="utf-8"))
-                    saved_datasets = (
-                        tuple(saved_meta["datasets"]) if "datasets" in saved_meta else LEGACY_DATASETS
+                    saved_baseline = json.loads((out_dir / "baseline.json").read_text(encoding="utf-8"))
+                    baseline_ok = saved_meta["baseline_sha256"] == saved_baseline["sha256"] and (
+                        local_baseline_sha is None or saved_baseline["sha256"] == local_baseline_sha
                     )
                     if (
                         saved_meta["checkpoint_sha256"] == ckpt_sha
+                        and saved_meta["model_file_sha256"] == model_file_sha
+                        and saved_meta["baseline"] == args.baseline
+                        and baseline_ok
                         and saved_meta["preprocessing_version"] == PREPROCESSING_VERSION
-                        and saved_datasets == datasets
+                        and tuple(saved_meta["datasets"]) == DATASETS
                     ):
                         print(f"Reusing {out_dir}", flush=True)
                         continue
                 if out_dir.exists():
                     shutil.rmtree(out_dir)
                 out_dir.parent.mkdir(parents=True, exist_ok=True)
-                run_name = f"{model}-s{seed}" if step == 5000 else f"{model}-s{seed}-step{step}"
+                run_name = f"{model}-s{seed}-step{step}"
                 print(f"[TBB] {model} seed={seed} step={step} -> {out_dir}", flush=True)
                 _run_one(
                     kind=kind,
@@ -334,42 +318,41 @@ def cmd_suite(args: argparse.Namespace) -> None:
                     device=args.device,
                     query_batch_size=args.query_batch_size,
                     threads=args.threads,
-                    datasets=datasets,
+                    datasets=DATASETS,
                     model_file=model_file,
                     baseline=args.baseline,
                     cache_dir=args.cache_dir,
                 )
+                baseline_info = json.loads((out_dir / "baseline.json").read_text(encoding="utf-8"))
                 _atomic_write_json(
                     meta_path,
                     {
                         "checkpoint_sha256": ckpt_sha,
+                        "model_file_sha256": model_file_sha,
+                        "baseline": args.baseline,
+                        "baseline_sha256": baseline_info["sha256"],
                         "preprocessing_version": PREPROCESSING_VERSION,
-                        "datasets": list(datasets),
+                        "datasets": list(DATASETS),
                     },
                 )
 
 
 def _summarize_seed(out_dir: Path, run_name: str) -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    datasets = LEGACY_DATASETS
-    meta_path = out_dir / "tbb_meta.json"
-    if meta_path.is_file():
-        metadata = json.loads(meta_path.read_text(encoding="utf-8"))
-        if "datasets" in metadata:
-            datasets = tuple(metadata["datasets"])
-    assert datasets in (DATASETS, LEGACY_DATASETS), f"Unexpected benchmark datasets in {out_dir}"
+    metadata = json.loads((out_dir / "tbb_meta.json").read_text(encoding="utf-8"))
+    assert tuple(metadata["datasets"]) == DATASETS, f"Unexpected benchmark datasets in {out_dir}"
     clf_df = pd.read_csv(out_dir / "metrics" / "classification_metrics.csv")
     lb_df = pd.read_csv(out_dir / "report" / "leaderboard.csv")
     sub = clf_df.loc[clf_df["model"] == run_name].copy()
-    assert len(sub) == len(datasets) * 5, f"Expected {len(datasets) * 5} folds in {out_dir}, got {len(sub)}"
+    assert len(sub) == len(DATASETS) * 5, f"Expected {len(DATASETS) * 5} folds in {out_dir}, got {len(sub)}"
     ds_means = sub.groupby("key")[list(METRICS)].mean()
-    assert set(ds_means.index) == {f"{dataset}_0" for dataset in datasets}, (
+    assert set(ds_means.index) == {f"{dataset}_0" for dataset in DATASETS}, (
         f"Unexpected metrics datasets in {out_dir}"
     )
     elo_rows = lb_df.loc[lb_df["model_id"] == run_name, "Elo"]
     assert len(elo_rows) == 1, f"Missing Elo row for {run_name} in {out_dir}"
     entry = {f"{m}_mean": float(ds_means[m].mean()) for m in METRICS}
     entry["elo"] = float(elo_rows.iloc[0])
-    entry["n_datasets"] = len(datasets)
+    entry["n_datasets"] = len(DATASETS)
     entry["n_folds"] = len(sub)
     return entry, sub, clf_df, lb_df
 
@@ -381,10 +364,10 @@ def cmd_export(args: argparse.Namespace) -> None:
     final_step = steps[-1]
     baselines: dict[str, dict] = {}
     release_tag: str | None = None
+    baseline_sha: str | None = None
     models_final: dict[str, dict] = {}
     steps_summary: dict[str, dict[str, dict]] = {}
     fold_frames: list[pd.DataFrame] = []
-    n_datasets = 0
 
     for model in sorted(MODELS):
         steps_summary[model] = {}
@@ -392,19 +375,24 @@ def cmd_export(args: argparse.Namespace) -> None:
             per_seed: dict[str, dict] = {}
             for seed in sorted(args.seeds):
                 out_dir = _step_dir(args.run_dir, model, seed, step)
-                run_name = f"{model}-s{seed}" if step == 5000 else f"{model}-s{seed}-step{step}"
+                run_name = f"{model}-s{seed}-step{step}"
                 entry, sub, clf_df, lb_df = _summarize_seed(out_dir, run_name)
-                n_datasets = n_datasets or entry["n_datasets"]
-                assert entry["n_datasets"] == n_datasets, f"Dataset coverage differs in {out_dir}"
                 per_seed[str(seed)] = entry
                 sub["arch"] = model
                 sub["train_seed"] = seed
                 sub["step"] = step
                 fold_frames.append(sub)
 
+                saved_meta = json.loads((out_dir / "tbb_meta.json").read_text(encoding="utf-8"))
+                base_json = json.loads((out_dir / "baseline.json").read_text(encoding="utf-8"))
+                cur_sha = base_json["sha256"]
+                cur_tag = base_json["tag"]
+                assert saved_meta["baseline_sha256"] == cur_sha, (
+                    f"Meta/baseline digest mismatch in {out_dir}"
+                )
                 if not baselines:
-                    base_json = json.loads((out_dir / "baseline.json").read_text(encoding="utf-8"))
-                    release_tag = base_json["tag"]
+                    release_tag = cur_tag
+                    baseline_sha = cur_sha
                     ref_models = sorted(set(clf_df["model"]) - {run_name})
                     elo_map = dict(zip(lb_df["model_id"], lb_df["Elo"], strict=True))
                     for ref in ref_models:
@@ -416,6 +404,11 @@ def cmd_export(args: argparse.Namespace) -> None:
                         b_entry["n_datasets"] = len(rds)
                         b_entry["n_folds"] = len(rsub)
                         baselines[ref] = b_entry
+                else:
+                    assert cur_sha == baseline_sha and cur_tag == release_tag, (
+                        f"Baseline provenance mismatch in {out_dir}: "
+                        f"expected {release_tag} ({baseline_sha}), got {cur_tag} ({cur_sha})"
+                    )
 
             agg: dict[str, object] = {}
             for m in METRICS:
@@ -432,10 +425,10 @@ def cmd_export(args: argparse.Namespace) -> None:
 
     payload = {
         "baseline_release": release_tag,
+        "baseline_sha256": baseline_sha,
         "cell": "cap_2000_n100",
-        "excluded": [] if n_datasets == len(DATASETS) else [f"{GCM_DATASET} (K={GCM_CLASSES})"],
-        "n_datasets": n_datasets,
-        "n_folds_per_seed": n_datasets * 5,
+        "n_datasets": len(DATASETS),
+        "n_folds_per_seed": len(DATASETS) * 5,
         "baselines": baselines,
         "models": models_final,
         "steps": steps_summary,

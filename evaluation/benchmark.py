@@ -1,9 +1,6 @@
-"""Shared training, frozen TabArena-Lite evaluation, scaling, and invariant suite."""
+"""Training, frozen TabArena-Lite evaluation, scaling, and invariant suite."""
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
-import hashlib
 import importlib.util
 import inspect
 import json
@@ -16,7 +13,6 @@ import time
 import h5py
 import numpy as np
 import openml
-import open_tabular_priors
 import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -32,13 +28,14 @@ from nanokumo.model import NanoKumo, _sha256
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from evaluation.evaluate import subsample_support
 from train.train import (
-    ADAMW_WEIGHT_DECAY,
+    HIDDEN_BLOCK_PREFIXES,
     MAX_CLASSES,
-    RECIPE_NAMES,
-    RECIPE_WEIGHTS,
     SIZES,
-    sample_episodes,
-    weighted_prior_mixture,
+    WEIGHT_DECAY,
+    build_optimizers,
+    cosine_warmup_lambda,
+    load_bank_batch,
+    train_step,
 )
 
 TASK_IDS = (
@@ -49,35 +46,37 @@ TASK_IDS = (
     363693, 363694, 363696, 363697, 363698, 363699, 363700, 363702, 363704,
     363705, 363706, 363707, 363708, 363711, 363712,
 )
-LEGACY_MAX_CLASSES = 10
-MAX_FEATURES = 128
-MISSING_RATE = 0.10
 MODELS = (
     "nanotabpfn",
     "nanotabicl",
     "nanokumo-small",
     "nanokumo-medium",
 )
-LEGACY_ICL_MODEL_KWARGS = {
-    "max_classes": LEGACY_MAX_CLASSES,
-    "out_dim": LEGACY_MAX_CLASSES,
-    "embed_dim": 64,
+EXPECTED_PRIOR = {
+    "nanotabpfn": "nanotabicl",
+    "nanotabicl": "nanotabicl",
+    "nanokumo-small": "kumo-stage1",
+    "nanokumo-medium": "kumo-stage1",
+}
+BENCHMARK_HIDDEN_PREFIXES = (
+    *HIDDEN_BLOCK_PREFIXES,
+    "model.transformer_blocks.",
+    "model.col_blocks.",
+    "model.row_blocks.",
+    "model.icl_blocks.",
+)
+ICL_MODEL_KWARGS = {
+    "max_classes": MAX_CLASSES,
+    "out_dim": MAX_CLASSES,
+    "embed_dim": 96,
     "col_num_blocks": 2,
     "row_num_blocks": 2,
-    "icl_num_blocks": 3,
+    "icl_num_blocks": 4,
     "col_nhead": 4,
     "row_nhead": 4,
     "icl_nhead": 4,
     "feature_group_size": 3,
     "n_cls_cols": 4,
-    "n_cls_rows": 32,
-}
-ICL_MODEL_KWARGS = {
-    **LEGACY_ICL_MODEL_KWARGS,
-    "max_classes": MAX_CLASSES,
-    "out_dim": MAX_CLASSES,
-    "embed_dim": 96,
-    "icl_num_blocks": 4,
     "n_cls_rows": 128,
 }
 
@@ -86,16 +85,8 @@ def _supports_bf16(device: torch.device) -> bool:
     return device.type == "cuda" and torch.cuda.is_bf16_supported()
 
 
-def _package_digest() -> str:
-    root = Path(open_tabular_priors.__file__).parent
-    digest = hashlib.sha256()
-    for path in sorted(root.rglob("*.py")):
-        digest.update(path.relative_to(root).as_posix().encode())
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
-
-
 def _atomic_write_json(path: Path, payload: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     tmp.replace(path)
@@ -153,116 +144,21 @@ class _ICLAdapter(nn.Module):
         return self.model(x_imp, y_support)
 
 
-def _build_model(name: str, pfn_file: Path, icl_file: Path) -> tuple[nn.Module, Path]:
+def _model_source(name: str, pfn_file: Path, icl_file: Path) -> Path:
     if name == "nanotabpfn":
-        return _PFNAdapter(pfn_file), pfn_file
+        return pfn_file
     if name == "nanotabicl":
-        return _ICLAdapter(icl_file, ICL_MODEL_KWARGS), icl_file
+        return icl_file
+    return Path(inspect.getfile(NanoKumo))
+
+
+def _build_model(name: str, pfn_file: Path, icl_file: Path) -> nn.Module:
+    if name == "nanotabpfn":
+        return _PFNAdapter(pfn_file)
+    if name == "nanotabicl":
+        return _ICLAdapter(icl_file, ICL_MODEL_KWARGS)
     size = name.removeprefix("nanokumo-")
-    return NanoKumo(num_classes=MAX_CLASSES, **SIZES[size]), Path(inspect.getfile(NanoKumo))
-
-
-def _generate_step_batch(
-    task_args: tuple[int, int, object, int, str, int],
-) -> tuple[int, str, int, int, np.ndarray, np.ndarray, np.ndarray]:
-    step, batch_size, config, support, recipe_name, seed = task_args
-    x_std, y_support, y_query, categorical = sample_episodes(
-        config, batch_size, support, config.n_rows - support, config.n_features,
-        config.n_classes, seed, step,
-    )
-    return (
-        step,
-        recipe_name,
-        support,
-        config.n_classes,
-        x_std.numpy().astype(np.float32),
-        torch.cat((y_support, y_query), dim=1).numpy().astype(np.uint8),
-        categorical.numpy(),
-    )
-
-
-def _prepare_training_bank(out: Path, steps: int, batch_size: int, data_seed: int, workers: int) -> None:
-    bank_path = out / "training.h5"
-    sha_path = out / "bank.sha256"
-    mix = weighted_prior_mixture(max_classes=MAX_CLASSES, max_features=MAX_FEATURES, missing_rate=MISSING_RATE)
-    cfg = {
-        "steps": steps,
-        "batch_size": batch_size,
-        "data_seed": data_seed,
-        "max_classes": MAX_CLASSES,
-        "wide_cap": MAX_FEATURES,  # the key that existing banks record
-        "missing_rate": [0.0, MISSING_RATE],
-        "categorical_mask": True,
-        "categorical_missing_value": -1,
-        "categorical_support_vocab": True,
-        "recipe_names": list(RECIPE_NAMES),
-        "recipe_weights": list(RECIPE_WEIGHTS),
-        "mixture_repr": repr(mix),
-        "prior_package_sha256": _package_digest(),
-    }
-    if bank_path.exists():
-        with h5py.File(bank_path, "r") as handle:
-            assert json.loads(handle.attrs["config"]) == cfg, "Training bank config mismatch"
-            assert len(handle) == steps, "Training bank step count mismatch"
-        assert sha_path.exists() and sha_path.read_text(encoding="utf-8").strip() == _sha256(bank_path)
-        print("Reusing verified training.h5", flush=True)
-        return
-
-    tasks = []
-    for t in range(steps):
-        sel = mix.select_index(seed=data_seed, index=t)
-        recipe = mix.recipes[sel]
-        recipe_name = RECIPE_NAMES[sel]
-        step_rng = np.random.default_rng([data_seed, t])
-        row_lo, row_hi = recipe.n_rows
-        rows = int(step_rng.integers(row_lo, row_hi + 1))
-        col_lo, col_hi = recipe.n_features
-        cols = min(
-            col_hi,
-            max(col_lo, int(round(math.exp(step_rng.uniform(math.log(col_lo), math.log(col_hi)))))),
-        )
-        n_classes = 2 if step_rng.random() < 0.5 else int(step_rng.integers(3, MAX_CLASSES + 1))
-        support = max(n_classes, min(rows - 8, int(rows * step_rng.uniform(*recipe.context_fraction))))
-        fraction = math.nextafter(support / rows, 1.0)
-        assert 0.0 < fraction < 1.0
-        step_cfg = replace(
-            recipe,
-            n_rows=rows,
-            n_features=cols,
-            n_classes=n_classes,
-            context_fraction=fraction,
-        )
-        tasks.append((t, batch_size, step_cfg, support, recipe_name, data_seed))
-
-    counts = dict.fromkeys(RECIPE_NAMES, 0)
-    tmp_path = bank_path.with_suffix(".tmp.h5")
-    with h5py.File(tmp_path, "w") as handle:
-        handle.attrs["config"] = json.dumps(cfg, sort_keys=True)
-        with ProcessPoolExecutor(max_workers=workers) as pool:
-            for step, recipe_name, support, n_classes, x_batch, y_batch, cat_batch in pool.map(
-                _generate_step_batch, tasks, chunksize=8
-            ):
-                grp = handle.create_group(f"{step:06d}")
-                grp.attrs.update(
-                    rows=int(x_batch.shape[1]),
-                    cols=int(x_batch.shape[2]),
-                    support=support,
-                    n_classes=n_classes,
-                    recipe=recipe_name,
-                )
-                grp.create_dataset("X", data=x_batch, compression="lzf")
-                grp["y"] = y_batch
-                grp["categorical"] = cat_batch
-                counts[recipe_name] += batch_size
-                if (step + 1) % 250 == 0 or step == steps - 1:
-                    print(f"Prepared training bank: {step + 1}/{steps}", flush=True)
-        handle.attrs["recipe_episode_counts"] = json.dumps(counts, sort_keys=True)
-    tmp_path.replace(bank_path)
-    sha = _sha256(bank_path)
-    tmp_sha = sha_path.with_suffix(".tmp")
-    tmp_sha.write_text(f"{sha}\n", encoding="utf-8")
-    tmp_sha.replace(sha_path)
-    print(f"Wrote {bank_path} (sha256={sha}, counts={counts})", flush=True)
+    return NanoKumo(num_classes=MAX_CLASSES, **SIZES[size])
 
 
 def _preprocess_fold(frame_train, frame_query) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -334,10 +230,10 @@ def _prepare_tabarena_lite(out: Path, max_support: int, eval_seed: int) -> dict:
             "task_id": task_id,
             "dataset": dataset.name,
             "n_classes": k,
-            "official_train_rows": int(len(train_idx)),
-            "support_rows": int(len(selected)),
-            "query_rows": int(len(query_idx)),
-            "features": int(x_support.shape[1]),
+            "official_train_rows": len(train_idx),
+            "support_rows": len(selected),
+            "query_rows": len(query_idx),
+            "features": x_support.shape[1],
             "n_categorical": int(categorical.sum()),
             "file": npz_name,
             "sha256": _sha256(final_npz),
@@ -436,7 +332,6 @@ def _run_baselines(out: Path, manifest: dict, manifest_sha: str) -> None:
 
 def cmd_prepare(args: argparse.Namespace) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
-    _prepare_training_bank(args.out, args.steps, args.batch_size, args.data_seed, args.workers)
     manifest = _prepare_tabarena_lite(args.out, args.max_support, args.eval_seed)
     manifest_sha = _sha256(args.out / "tabarena_lite" / "manifest.json")
     _run_baselines(args.out, manifest, manifest_sha)
@@ -473,7 +368,7 @@ def _evaluate_model(
                 cat = torch.from_numpy(fold["categorical"]).to(device=device, dtype=torch.bool)[None]
                 qids = fold["query_indices"]
             k = meta["n_classes"]
-            chunk_q = max(1, min(query_batch_size, max(16, 65536 // max(1, int(xq.shape[1])))))
+            chunk_q = max(1, min(query_batch_size, max(16, 65536 // xq.shape[1])))
             use_bf16 = _supports_bf16(device)
             t0 = time.perf_counter()
             logit_chunks = []
@@ -520,44 +415,8 @@ def _evaluate_model(
         model.train()
 
 
-def _build_optimizers(
-    model: nn.Module, optimizer_name: str, lr: float,
-) -> list[torch.optim.Optimizer]:
-    muon, decay, no_decay = [], [], []
-    hidden_blocks = (
-        "column_read.", "column_write.", "row_mix.", "icl.", "row_project.",
-        "model.transformer_blocks.", "model.col_blocks.", "model.row_blocks.",
-        "model.icl_blocks.",
-    )
-    for name, param in model.named_parameters():
-        if param.ndim < 2 or name.endswith("frequencies"):
-            no_decay.append(param)
-        elif optimizer_name == "muon" and param.ndim == 2 and name.startswith(hidden_blocks):
-            muon.append(param)
-        else:
-            decay.append(param)
-    assert decay and no_decay
-    optimizers = [
-        torch.optim.AdamW(
-            [{"params": decay}, {"params": no_decay, "weight_decay": 0.0}],
-            lr=lr,
-            weight_decay=ADAMW_WEIGHT_DECAY,
-        )
-    ]
-    if optimizer_name == "muon":
-        assert hasattr(torch.optim, "Muon"), "Muon requires PyTorch >= 2.9"
-        assert muon, "No hidden matrix weights found for Muon"
-        optimizers.append(
-            torch.optim.Muon(
-                muon, lr=lr, weight_decay=ADAMW_WEIGHT_DECAY,
-                adjust_lr_fn="match_rms_adamw",
-            )
-        )
-    return optimizers
-
-
 def cmd_train_eval(args: argparse.Namespace) -> None:
-    bank_dir = args.bank_dir or args.out
+    bank_dir = args.bank_dir
     bank_path = bank_dir / "training.h5"
     bank_sha = _sha256(bank_path)
     assert bank_sha == (bank_dir / "bank.sha256").read_text(encoding="utf-8").strip()
@@ -580,21 +439,27 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
     checkpoint_steps = set(args.checkpoints)
     with h5py.File(bank_path, "r") as bank:
         bank_cfg = json.loads(bank.attrs["config"])
-        assert bank_cfg["max_classes"] == MAX_CLASSES, (
-            f"Training bank must support {MAX_CLASSES} classes. Use a fresh --out directory."
-        )
         assert (
             bank_cfg["categorical_mask"] is True
             and bank_cfg["categorical_missing_value"] == -1
             and bank_cfg["categorical_support_vocab"] is True
-        ), f"Incompatible training bank at {bank_path}: re-run prepare"
+        ), f"Incompatible training bank at {bank_path}: re-run prepare_published_priors.py"
+        training_prior = bank_cfg["training_prior"]
+        expected_prior = EXPECTED_PRIOR[args.model]
+        assert training_prior["name"] == expected_prior, (
+            f"Model {args.model} requires bank '{expected_prior}', got '{training_prior['name']}'"
+        )
+        assert int(training_prior["class_limit"]) <= MAX_CLASSES, (
+            f"Bank class_limit={training_prior['class_limit']} exceeds MAX_CLASSES={MAX_CLASSES}"
+        )
         steps = int(bank_cfg["steps"])
         batch_size = int(bank_cfg["batch_size"])
-        recipe_counts = json.loads(bank.attrs["recipe_episode_counts"])
         assert len(bank) == steps
         assert 1 <= args.microbatch_size <= batch_size and batch_size % args.microbatch_size == 0
-        assert max(checkpoint_steps) <= steps
+        assert checkpoint_steps and min(checkpoint_steps) >= 1 and max(checkpoint_steps) <= steps
 
+        model_src_sha = _sha256(_model_source(args.model, args.pfn_file, args.icl_file))
+        sorted_checkpoints = sorted(checkpoint_steps)
         for seed in args.seeds:
             run_dir = args.out / args.model / f"seed-{seed}"
             run_json = run_dir / "run.json"
@@ -602,13 +467,29 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
                 saved = json.loads(run_json.read_text(encoding="utf-8"))
                 assert saved["bank_sha256"] == bank_sha
                 assert saved["manifest_sha256"] == manifest_sha
-                saved_optimizer = saved["optimizer"] if "optimizer" in saved else "adamw"
-                assert saved_optimizer == args.optimizer and saved["lr"] == args.lr, (
-                    "Completed run used different optimizer settings. Use a fresh --out directory."
-                )
-                assert "weight_decay" in saved and saved["weight_decay"] == ADAMW_WEIGHT_DECAY, (
-                    "Completed run used a different weight decay. Use a fresh --out directory."
-                )
+                assert saved["model_file_sha256"] == model_src_sha
+                assert (
+                    saved["optimizer"] == "muon"
+                    and saved["lr"] == args.lr
+                    and saved["weight_decay"] == WEIGHT_DECAY
+                    and saved["microbatch_size"] == args.microbatch_size
+                    and saved["query_batch_size"] == args.query_batch_size
+                    and saved["device"] == args.device
+                    and saved["checkpoints"] == sorted_checkpoints
+                ), "Completed run used different settings. Use a fresh --out directory."
+                loss_steps = {
+                    int(json.loads(line)["step"])
+                    for line in (run_dir / "loss.jsonl").read_text(encoding="utf-8").splitlines()
+                    if line
+                }
+                assert checkpoint_steps <= loss_steps, f"Missing checkpoint loss rows in {run_dir}"
+                for ckpt_step in sorted_checkpoints:
+                    assert (run_dir / "checkpoints" / f"step-{ckpt_step:06d}.pt").is_file(), (
+                        f"Missing checkpoint for step {ckpt_step} in {run_dir}"
+                    )
+                    assert (run_dir / "eval" / f"step-{ckpt_step:06d}.jsonl").is_file(), (
+                        f"Missing eval for step {ckpt_step} in {run_dir}"
+                    )
                 print(f"Reusing completed run {args.model} seed={seed}", flush=True)
                 continue
 
@@ -623,18 +504,13 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
                 torch.cuda.manual_seed_all(seed)
                 torch.cuda.reset_peak_memory_stats(device)
 
-            model, model_src = _build_model(args.model, args.pfn_file, args.icl_file)
-            model = model.to(device)
+            model = _build_model(args.model, args.pfn_file, args.icl_file).to(device)
             n_params = sum(p.numel() for p in model.parameters())
-            optimizers = _build_optimizers(model, args.optimizer, args.lr)
-            warmup = 250
-            def lr_lambda(step_idx: int) -> float:
-                if step_idx < warmup:
-                    return (step_idx + 1) / warmup
-                progress = (step_idx - warmup) / max(1, steps - warmup)
-                return 0.1 + 0.9 * 0.5 * (1.0 + math.cos(math.pi * progress))
+            optimizers = build_optimizers(model, args.lr, hidden_prefixes=BENCHMARK_HIDDEN_PREFIXES)
+            warmup = min(250, steps - 1)
+            schedule = cosine_warmup_lambda(steps, warmup=warmup)
             schedulers = [
-                torch.optim.lr_scheduler.LambdaLR(optimizer, lr_lambda)
+                torch.optim.lr_scheduler.LambdaLR(optimizer, schedule)
                 for optimizer in optimizers
             ]
 
@@ -644,7 +520,7 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
             tmp_loss = loss_path.with_suffix(".tmp.jsonl")
             print(
                 f"[{args.model} seed={seed}] params={n_params:,} device={gpu_name} "
-                f"bf16={use_bf16} optimizer={args.optimizer}",
+                f"bf16={use_bf16} optimizer=muon",
                 flush=True,
             )
 
@@ -652,37 +528,23 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
                 model.train()
                 for t in range(steps):
                     step = t + 1
-                    grp = bank[f"{t:06d}"]
-                    support = int(grp.attrs["support"])
-                    n_classes = int(grp.attrs["n_classes"])
-                    xb = torch.from_numpy(grp["X"][:]).to(device)
-                    yb = torch.from_numpy(grp["y"][:].astype(np.int64)).to(device)
-                    cb = torch.from_numpy(grp["categorical"][:]).to(device=device, dtype=torch.bool)
+                    xb, yb, cb, support, n_classes = load_bank_batch(
+                        bank[f"{t:06d}"], batch_size, MAX_CLASSES, device
+                    )
 
                     t0 = time.perf_counter()
-                    model.zero_grad(set_to_none=True)
-                    micro_losses = []
-                    for x_mb, y_mb, c_mb in zip(
-                        xb.split(args.microbatch_size),
-                        yb.split(args.microbatch_size),
-                        cb.split(args.microbatch_size),
-                        strict=True,
-                    ):
-                        with torch.autocast(
-                            device_type=device.type, dtype=torch.bfloat16, enabled=use_bf16
-                        ):
-                            logits = model(x_mb, y_mb[:, :support], c_mb)[..., :n_classes]
-                            loss = F.cross_entropy(
-                                logits.float().flatten(0, 1), y_mb[:, support:].flatten()
-                            ) * (len(x_mb) / len(xb))
-                        assert torch.isfinite(loss), f"Non-finite loss at step {step}"
-                        loss.backward()
-                        micro_losses.append(loss.detach())
-                    step_loss = float(torch.stack(micro_losses).sum().item())
-                    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0, error_if_nonfinite=True)
-                    for optimizer, scheduler in zip(optimizers, schedulers, strict=True):
-                        optimizer.step()
-                        scheduler.step()
+                    step_loss = train_step(
+                        model,
+                        optimizers,
+                        schedulers,
+                        xb,
+                        yb,
+                        cb,
+                        support,
+                        n_classes,
+                        args.microbatch_size,
+                        use_bf16,
+                    )
                     if device.type == "cuda":
                         torch.cuda.synchronize(device)
                     step_dt = time.perf_counter() - t0
@@ -693,7 +555,7 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
                             train_peak_vram_mb,
                             torch.cuda.max_memory_allocated(device) / (1024 ** 2),
                         )
-                    if step == 1 or step % 25 == 0 or step == steps:
+                    if step == 1 or step % 25 == 0 or step == steps or step in checkpoint_steps:
                         loss_f.write(
                             json.dumps(
                                 {
@@ -725,7 +587,7 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
                             "step": step,
                             "params": n_params,
                             "max_classes": MAX_CLASSES,
-                            "optimizer": args.optimizer,
+                            "optimizer": "muon",
                             "bank_sha256": bank_sha,
                             "model": model.state_dict(),
                         }
@@ -774,16 +636,18 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
                     "params": n_params,
                     "max_classes": MAX_CLASSES,
                     "steps": steps,
-                    "optimizer": args.optimizer,
+                    "checkpoints": sorted_checkpoints,
+                    "optimizer": "muon",
                     "lr": args.lr,
-                    "weight_decay": ADAMW_WEIGHT_DECAY,
+                    "weight_decay": WEIGHT_DECAY,
+                    "device": args.device,
                     "bf16": use_bf16,
                     "microbatch_size": args.microbatch_size,
-                    "recipe_episode_counts": recipe_counts,
-                    **({"training_prior": bank_cfg["training_prior"]} if "training_prior" in bank_cfg else {}),
+                    "query_batch_size": args.query_batch_size,
+                    "training_prior": training_prior,
                     "bank_sha256": bank_sha,
                     "manifest_sha256": manifest_sha,
-                    "model_file_sha256": _sha256(model_src),
+                    "model_file_sha256": model_src_sha,
                     "gpu_name": gpu_name,
                     "torch_version": torch.__version__,
                     "train_time_s": train_time_s,
@@ -808,8 +672,7 @@ def cmd_scaling(args: argparse.Namespace) -> None:
     query_rows = 128
     records = []
     for name in MODELS:
-        model, _ = _build_model(name, args.pfn_file, args.icl_file)
-        model = model.to(device).eval()
+        model = _build_model(name, args.pfn_file, args.icl_file).to(device).eval()
         for axis, s, c in regimes:
             status = "ok"
             times_ms = []
@@ -1132,7 +995,8 @@ def cmd_export(args: argparse.Namespace) -> None:
             runs_out[model][str(seed)] = {
                 k: v for k, v in run_info.items() if k not in ("model", "seed", "model_file_sha256")
             }
-            for eval_file in sorted((seed_dir / "eval").glob("step-*.jsonl")):
+            for ckpt_step in run_info["checkpoints"]:
+                eval_file = seed_dir / "eval" / f"step-{ckpt_step:06d}.jsonl"
                 for line in eval_file.read_text(encoding="utf-8").splitlines():
                     if not line:
                         continue
@@ -1211,23 +1075,18 @@ def main() -> None:
 
     p_prep = sub.add_parser("prepare")
     p_prep.add_argument("--out", required=True, type=Path)
-    p_prep.add_argument("--steps", type=int, default=5000)
-    p_prep.add_argument("--batch-size", type=int, default=32)
-    p_prep.add_argument("--data-seed", type=int, default=1729)
     p_prep.add_argument("--eval-seed", type=int, default=0)
     p_prep.add_argument("--max-support", type=int, default=512)
-    p_prep.add_argument("--workers", type=int, default=8)
     p_prep.set_defaults(run=cmd_prepare)
 
     p_run = sub.add_parser("train-eval")
     p_run.add_argument("--out", required=True, type=Path)
-    p_run.add_argument("--bank-dir", type=Path, help="Directory containing an alternate training bank")
+    p_run.add_argument("--bank-dir", required=True, type=Path)
     p_run.add_argument("--model", required=True, choices=MODELS)
     p_run.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2])
     p_run.add_argument("--pfn-file", required=True, type=Path)
     p_run.add_argument("--icl-file", required=True, type=Path)
     p_run.add_argument("--device", default="cuda")
-    p_run.add_argument("--optimizer", choices=("adamw", "muon"), default="adamw")
     p_run.add_argument("--lr", type=float, default=3e-4)
     p_run.add_argument("--microbatch-size", type=int, default=4)
     p_run.add_argument("--checkpoints", nargs="+", type=int, default=[500, 1000, 2000, 3500, 5000])

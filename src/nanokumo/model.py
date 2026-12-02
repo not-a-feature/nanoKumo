@@ -97,26 +97,15 @@ class AttentionBlock(nn.Module):
 
 
 class NanoKumo(nn.Module):
-    """Kumo-style classifier on dense batches of numerical tables."""
+    """Kumo-style classifier on dense batches of tables."""
 
     @classmethod
     def from_checkpoint(cls, model: str | Path = "m", device: str | torch.device = "cpu") -> Self:
         """Load a training checkpoint from a file path or preset name in evaluation mode."""
         path = resolve_checkpoint(model)
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-        model_kwargs = dict(checkpoint["model_kwargs"])
-        if "heads" in model_kwargs:
-            model_kwargs["num_heads"] = model_kwargs.pop("heads")
-        state = checkpoint["model"]
-        legacy_cells = "cell_project.weight" in state
-        if legacy_cells:
-            model_kwargs["frequencies"] = state["frequencies"].size(-1)
-        net = cls(**model_kwargs, _legacy_cell_embedding=legacy_cells)
-        # Older checkpoints use these names for the attention projections.
-        legacy = {".query.": ".query_proj.", ".key_value.": ".kv_proj.", ".output.": ".out_proj."}
-        for old, new in legacy.items():
-            state = {name.replace(old, new): value for name, value in state.items()}
-        net.load_state_dict(state)
+        net = cls(**checkpoint["model_kwargs"])
+        net.load_state_dict(checkpoint["model"])
         return net.to(device).eval()
 
     def __init__(
@@ -131,8 +120,6 @@ class NanoKumo(nn.Module):
         num_readouts: int = 4,
         icl_width: int | None = None,
         icl_heads: int | None = None,
-        *,
-        _legacy_cell_embedding: bool = False,
     ) -> None:
         super().__init__()
         assert num_classes >= 2, "At least two output classes are required"
@@ -151,15 +138,10 @@ class NanoKumo(nn.Module):
         self.icl_width = icl_width
 
         # Cell embedding: circular Fourier features, missingness, and support labels.
-        self._legacy_cell_embedding = _legacy_cell_embedding
-        if _legacy_cell_embedding:
-            self.frequencies = nn.Parameter(torch.randn(3, frequencies))
-            self.cell_project = nn.Linear(2 * frequencies, width)
-        else:
-            self.num_frequencies = nn.Parameter(torch.randn(3, frequencies))
-            self.cat_frequencies = nn.Parameter(torch.randn(3, frequencies))
-            self.num_project = nn.Linear(2 * frequencies, width)
-            self.cat_project = nn.Linear(2 * frequencies, width)
+        self.num_frequencies = nn.Parameter(torch.randn(3, frequencies))
+        self.cat_frequencies = nn.Parameter(torch.randn(3, frequencies))
+        self.num_project = nn.Linear(2 * frequencies, width)
+        self.cat_project = nn.Linear(2 * frequencies, width)
         self.missing_project = nn.Linear(3, width, bias=False)
         self.cell_label = nn.Embedding(num_classes, width)
 
@@ -193,33 +175,27 @@ class NanoKumo(nn.Module):
         support = y_support.size(1)
         missing = x.isnan()
         mean = x[:, :support].float().nanmean(dim=1, keepdim=True).nan_to_num(0.0)
-        if self._legacy_cell_embedding:
-            values = torch.where(missing, mean.to(x.dtype), x)
-            angles = _group(values)[..., None].float() * self.frequencies.float()
-            fourier = torch.cat((angles.sin(), angles.cos()), dim=-1).to(x.dtype)
-            cells = self.cell_project(fourier).sum(dim=-2)
-        else:
-            columns = x.size(-1)
-            if categorical is None:
-                categorical = torch.zeros((1, columns), dtype=torch.bool, device=x.device)
-            is_cat = _group(categorical.reshape(-1, columns))[:, None]
-            values = torch.where(missing, mean, x.float())
-            freq = torch.where(
-                is_cat[..., None], self.cat_frequencies.float(), self.num_frequencies.float()
-            )
-            angles = _group(values)[..., None] * freq
-            fourier = torch.cat((angles.sin(), angles.cos()), dim=-1).to(x.dtype)
-            num_sum = fourier.masked_fill(is_cat[..., None], 0).sum(dim=-2)
-            cat_sum = fourier.masked_fill(~is_cat[..., None], 0).sum(dim=-2)
-            cells = F.linear(num_sum, self.num_project.weight) + F.linear(
-                cat_sum, self.cat_project.weight
-            )
-            cat_count = is_cat.sum(dim=-1, keepdim=True).to(cells.dtype)
-            cells = (
-                cells
-                + (3.0 - cat_count) * self.num_project.bias.to(cells.dtype)
-                + cat_count * self.cat_project.bias.to(cells.dtype)
-            )
+        columns = x.size(-1)
+        if categorical is None:
+            categorical = torch.zeros((1, columns), dtype=torch.bool, device=x.device)
+        is_cat = _group(categorical.reshape(-1, columns))[:, None]
+        values = torch.where(missing, mean, x.float())
+        freq = torch.where(
+            is_cat[..., None], self.cat_frequencies.float(), self.num_frequencies.float()
+        )
+        angles = _group(values)[..., None] * freq
+        fourier = torch.cat((angles.sin(), angles.cos()), dim=-1).to(x.dtype)
+        num_sum = fourier.masked_fill(is_cat[..., None], 0).sum(dim=-2)
+        cat_sum = fourier.masked_fill(~is_cat[..., None], 0).sum(dim=-2)
+        cells = F.linear(num_sum, self.num_project.weight) + F.linear(
+            cat_sum, self.cat_project.weight
+        )
+        cat_count = is_cat.sum(dim=-1, keepdim=True).to(cells.dtype)
+        cells = (
+            cells
+            + (3.0 - cat_count) * self.num_project.bias.to(cells.dtype)
+            + cat_count * self.cat_project.bias.to(cells.dtype)
+        )
         cells = cells + self.missing_project(_group(missing).to(cells.dtype))
         cells[:, :support] += self.cell_label(y_support).to(cells.dtype).unsqueeze(-2)
         return cells

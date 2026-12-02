@@ -33,8 +33,7 @@ def load_benchmark(data: Path) -> dict:
     raw_runs = json.loads((data / "runs.json").read_text(encoding="utf-8"))
     runs: dict[str, dict[int, dict]] = {}
     for model in MODELS:
-        if model not in raw_runs:
-            continue
+        assert model in raw_runs, f"Missing model {model} in runs.json"
         runs[model] = {
             int(seed): {"run": info, "evals": {}, "losses": {}, "elapsed": {}}
             for seed, info in sorted(raw_runs[model].items(), key=lambda item: int(item[0]))
@@ -42,8 +41,7 @@ def load_benchmark(data: Path) -> dict:
 
     for row in _read_jsonl(data / "scores.jsonl"):
         model = row["model"]
-        if model not in runs:
-            continue
+        assert model in runs, f"Unexpected model {model} in scores.jsonl"
         seed_entry = runs[model][int(row["seed"])]
         step = int(row["step"])
         evals = seed_entry["evals"]
@@ -57,8 +55,7 @@ def load_benchmark(data: Path) -> dict:
 
     for row in _read_jsonl(data / "losses.jsonl"):
         model = row["model"]
-        if model not in runs:
-            continue
+        assert model in runs, f"Unexpected model {model} in losses.jsonl"
         seed_entry = runs[model][int(row["seed"])]
         step = int(row["step"])
         seed_entry["losses"][step] = float(row["loss"])
@@ -68,6 +65,10 @@ def load_benchmark(data: Path) -> dict:
         assert seeds, f"No seeds for {model}"
         for seed, entry in seeds.items():
             assert entry["evals"], f"No eval rows for {model} seed {seed}"
+            for step in entry["evals"]:
+                assert step in entry["losses"] and step in entry["elapsed"], (
+                    f"Missing loss/elapsed for {model} seed {seed} step {step}"
+                )
             assert entry["losses"], f"No loss rows for {model} seed {seed}"
             for step, by_task in entry["evals"].items():
                 assert by_task.keys() == all_ids, (
@@ -128,14 +129,12 @@ def _summarize_model(seeds: dict[int, dict], binary_ids: list[int], multi_ids: l
             step_entry["multi_nll_sd"] = float(np.std(multi_nll, ddof=1)) if len(seed_keys) > 1 else 0.0
             step_entry["multi_acc_mean"] = float(np.mean(multi_acc))
             step_entry["multi_acc_sd"] = float(np.std(multi_acc, ddof=1)) if len(seed_keys) > 1 else 0.0
-        if all(step in seeds[s]["losses"] for s in seed_keys):
-            step_losses = [seeds[s]["losses"][step] for s in seed_keys]
-            step_entry["train_loss_mean"] = float(np.mean(step_losses))
-            step_entry["train_loss_sd"] = float(np.std(step_losses, ddof=1)) if len(seed_keys) > 1 else 0.0
-        if all(step in seeds[s]["elapsed"] for s in seed_keys):
-            step_elapsed = [seeds[s]["elapsed"][step] for s in seed_keys]
-            step_entry["elapsed_s_mean"] = float(np.mean(step_elapsed))
-            step_entry["elapsed_s_sd"] = float(np.std(step_elapsed, ddof=1)) if len(seed_keys) > 1 else 0.0
+        step_losses = [seeds[s]["losses"][step] for s in seed_keys]
+        step_entry["train_loss_mean"] = float(np.mean(step_losses))
+        step_entry["train_loss_sd"] = float(np.std(step_losses, ddof=1)) if len(seed_keys) > 1 else 0.0
+        step_elapsed = [seeds[s]["elapsed"][step] for s in seed_keys]
+        step_entry["elapsed_s_mean"] = float(np.mean(step_elapsed))
+        step_entry["elapsed_s_sd"] = float(np.std(step_elapsed, ddof=1)) if len(seed_keys) > 1 else 0.0
         by_step[str(step)] = step_entry
 
     first = seeds[seed_keys[0]]["run"]
@@ -212,7 +211,6 @@ def main() -> None:
         "models": {
             model: _summarize_model(runs[model], binary_ids, multi_ids)
             for model in MODELS
-            if model in runs
         },
         "baselines": {
             name: {
@@ -229,30 +227,27 @@ def main() -> None:
         },
     }
 
-    if runs:
-        first_model = next(iter(runs.values()))
-        first_seed = next(iter(first_model.values()))
-        final_step = max(first_seed["evals"])
-        pairs = list(DEFAULT_PAIRS) + [tuple(p) for p in args.compare]
-        summary["comparisons"] = [
-            _paired_comparison(runs, cand, ref, binary_ids, "roc_auc", final_step)
+    first_model = next(iter(runs.values()))
+    first_seed = next(iter(first_model.values()))
+    final_step = max(first_seed["evals"])
+    pairs = list(DEFAULT_PAIRS) + [tuple(p) for p in args.compare]
+    summary["comparisons"] = [
+        _paired_comparison(runs, cand, ref, binary_ids, "roc_auc", final_step)
+        for cand, ref in pairs
+    ]
+    if multi_ids:
+        summary["multiclass_comparisons"] = [
+            _paired_comparison(
+                runs,
+                cand,
+                ref,
+                multi_ids,
+                "log_loss",
+                final_step,
+                higher_is_better=False,
+            )
             for cand, ref in pairs
-            if cand in runs and ref in runs
         ]
-        if multi_ids:
-            summary["multiclass_comparisons"] = [
-                _paired_comparison(
-                    runs,
-                    cand,
-                    ref,
-                    multi_ids,
-                    "log_loss",
-                    final_step,
-                    higher_is_better=False,
-                )
-                for cand, ref in pairs
-                if cand in runs and ref in runs
-            ]
 
     for extra in ("scaling.json", "invariants.json", "tabbench_bio.json"):
         path = args.data / extra

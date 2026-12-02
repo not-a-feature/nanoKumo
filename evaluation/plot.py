@@ -104,12 +104,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     binary_ids = loaded["binary_ids"]
     multi_ids = loaded["multi_ids"]
     baselines = loaded["baselines"]
-    summaries = {
-        m: _summarize_model(runs[m], binary_ids, multi_ids)
-        for m in MODELS
-        if m in runs
-    }
-    assert summaries, "No model evaluations found to plot"
+    summaries = {m: _summarize_model(runs[m], binary_ids, multi_ids) for m in MODELS}
 
     figure = plt.figure(figsize=(TEXT_WIDTH_IN, 5.15), layout="none")
     gs = figure.add_gridspec(
@@ -121,8 +116,6 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_loss = figure.add_subplot(gs[1, 1])
 
     for model in MODELS:
-        if model not in summaries:
-            continue
         info = summaries[model]
         style = STYLES[model]
         steps = sorted(int(s) for s in info["steps"])
@@ -217,13 +210,6 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_multi.spines[["top", "right"]].set_visible(False)
 
     final_step = str(max(int(s) for s in next(iter(summaries.values()))["steps"]))
-    # Separate markers for models with similar parameter counts.
-    x_dodge = {
-        "nanotabpfn": -0.04,
-        "nanokumo-small": 0.04,
-        "nanotabicl": -0.04,
-        "nanokumo-medium": 0.04,
-    }
     label_offsets = {
         "nanotabpfn": (6, 0, "left", "center"),
         "nanokumo-small": (6, 0, "left", "center"),
@@ -233,7 +219,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     for model, info in summaries.items():
         style = STYLES[model]
         entry = info["steps"][final_step]
-        params_m = info["params"] / 1e6 + x_dodge[model]
+        params_m = info["params"] / 1e6
         mean = entry["binary_auc_mean"]
         sd = entry["binary_auc_sd"]
         ax_size.errorbar(
@@ -267,7 +253,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
 
-    ax_loss.set_title("(d) Shared-bank training loss")
+    ax_loss.set_title("(d) Training loss")
     ax_loss.set_xlabel("Training steps")
     ax_loss.set_ylabel("Query cross-entropy")
     ax_loss.grid(axis="y", color="#e3e6eb", linewidth=0.65)
@@ -356,12 +342,6 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     ax_ba.spines[["top", "right"]].set_visible(False)
 
     final_step = str(max(int(s) for s in tbb_steps[MODELS[0]]))
-    x_dodge = {
-        "nanotabpfn": -0.04,
-        "nanokumo-small": 0.04,
-        "nanotabicl": -0.04,
-        "nanokumo-medium": 0.04,
-    }
     label_offsets = {
         "nanotabpfn": (6, 0, "left", "center"),
         "nanokumo-small": (6, 0, "left", "center"),
@@ -371,7 +351,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     for model in MODELS:
         style = STYLES[model]
         entry = tbb_steps[model][final_step]
-        params_m = summaries[model]["params"] / 1e6 + x_dodge[model]
+        params_m = summaries[model]["params"] / 1e6
         mean = entry["f1_macro_mean"]
         sd = entry["f1_macro_sd"]
         ax_size.errorbar(
@@ -405,7 +385,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
 
-    ax_elo.set_title("(d) Elo rating (v1.5.0 pool)")
+    ax_elo.set_title(f"(d) Elo rating ({payload['baseline_release']} pool)")
     ax_elo.set_xlabel("Training time (s)")
     ax_elo.set_ylabel(f"Elo ({n_tasks} tasks)")
     _include_y_range(ax_elo, 480, 1400)
@@ -636,7 +616,7 @@ def plot_per_dataset(loaded: dict, out_dir: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DATA)
-    parser.add_argument("--out", type=Path, default=DATA.parent)
+    parser.add_argument("--out", type=Path, default=DATA.parent / "figures")
     args = parser.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
