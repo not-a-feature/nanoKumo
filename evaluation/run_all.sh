@@ -36,7 +36,7 @@ for MODEL in nanotabpfn nanotabicl; do
         --device "$DEVICE" --lr 3e-4 --microbatch-size 4 \
         --checkpoints $STEPS --query-batch-size 512
 done
-for MODEL in nanokumo-small nanokumo-medium; do
+for MODEL in nanokumo-small nanokumo-medium nanokumo-large; do
     "$PYTHON" "$SCRIPTS/benchmark.py" train-eval \
         --out "$OUT" --bank-dir "$OUT/banks/kumo-stage1" --model "$MODEL" --seeds 0 1 2 \
         --pfn-file "$PFN_FILE" --icl-file "$ICL_FILE" \

@@ -37,6 +37,17 @@ SIZES = {
         "icl_width": 192,
         "icl_heads": 8,
     },
+    "large": {
+        "width": 96,
+        "num_heads": 4,
+        "table_layers": 2,
+        "icl_layers": 4,
+        "inducing_points": 128,
+        "frequencies": 32,
+        "num_readouts": 4,
+        "icl_width": 384,
+        "icl_heads": 8,
+    },
 }
 WEIGHT_DECAY = 0.1
 MAX_CLASSES = 14
@@ -164,7 +175,7 @@ def train_step(
 
 def train(
     bank: Path,
-    size: Literal["small", "medium"] = "small",
+    size: Literal["small", "medium", "large"] = "small",
     steps: int | None = None,
     microbatch_size: int | None = None,
     save_at: tuple[int, ...] = (),

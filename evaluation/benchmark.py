@@ -51,12 +51,14 @@ MODELS = (
     "nanotabicl",
     "nanokumo-small",
     "nanokumo-medium",
+    "nanokumo-large",
 )
 EXPECTED_PRIOR = {
     "nanotabpfn": "nanotabicl",
     "nanotabicl": "nanotabicl",
     "nanokumo-small": "kumo-stage1",
     "nanokumo-medium": "kumo-stage1",
+    "nanokumo-large": "kumo-stage1",
 }
 BENCHMARK_HIDDEN_PREFIXES = (
     *HIDDEN_BLOCK_PREFIXES,
@@ -870,7 +872,7 @@ def cmd_invariants(args: argparse.Namespace) -> None:
     torch.manual_seed(0)
     results = {}
     bf16_supported = device.type == "cpu" or _supports_bf16(device)
-    for size in ("small", "medium"):
+    for size in SIZES:
         model = NanoKumo(num_classes=MAX_CLASSES, **SIZES[size]).to(device).eval()
         # Activate zero-initialized residual projections so attention paths contribute.
         with torch.no_grad():

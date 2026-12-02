@@ -17,6 +17,7 @@ STYLES = {
     "nanokumo-small": {"label": "nanoKumo-S", "color": "#176184", "marker": "o", "ls": "-"},
     "nanotabicl": {"label": "nanoTabICL", "color": "#822453", "marker": "D", "ls": "-."},
     "nanokumo-medium": {"label": "nanoKumo-M", "color": "#0e8a6d", "marker": "^", "ls": "-"},
+    "nanokumo-large": {"label": "nanoKumo-L", "color": "#2b4c7e", "marker": "v", "ls": "-"},
 }
 
 BASELINES = (
@@ -213,8 +214,9 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     label_offsets = {
         "nanotabpfn": (6, 0, "left", "center"),
         "nanokumo-small": (6, 0, "left", "center"),
-        "nanotabicl": (-6, 2, "right", "center"),
+        "nanotabicl": (6, 2, "left", "center"),
         "nanokumo-medium": (6, -3, "left", "center"),
+        "nanokumo-large": (-6, -2, "right", "center"),
     }
     for model, info in summaries.items():
         style = STYLES[model]
@@ -248,7 +250,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_size.set_title(f"(c) Final AUC by model size (step {int(final_step):,})")
     ax_size.set_xlabel("Parameters (millions)")
     ax_size.set_ylabel(f"Binary ROC AUC ({len(binary_ids)} tasks)")
-    ax_size.set_xlim(0.0, max(2.55, ax_size.get_xlim()[1]))
+    ax_size.set_xlim(0.0, max(6.4, ax_size.get_xlim()[1]))
     _include_y_range(ax_size, 0.630, 0.792)
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
@@ -265,9 +267,9 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
-        ncol=4,
+        ncol=5,
         frameon=False,
-        columnspacing=1.1,
+        columnspacing=0.9,
         handlelength=2.1,
     )
     _save_pdf(figure, out_dir, "fig-learning-curves")
@@ -345,8 +347,9 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     label_offsets = {
         "nanotabpfn": (6, 0, "left", "center"),
         "nanokumo-small": (6, 0, "left", "center"),
-        "nanotabicl": (-6, -2, "right", "center"),
+        "nanotabicl": (6, -2, "left", "center"),
         "nanokumo-medium": (6, 2, "left", "center"),
+        "nanokumo-large": (-6, 2, "right", "center"),
     }
     for model in MODELS:
         style = STYLES[model]
@@ -380,7 +383,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     ax_size.set_title(f"(c) Final macro F1 by model size (step {int(final_step):,})")
     ax_size.set_xlabel("Parameters (millions)")
     ax_size.set_ylabel(f"Macro F1 ({n_tasks} tasks)")
-    ax_size.set_xlim(0.0, max(2.55, ax_size.get_xlim()[1]))
+    ax_size.set_xlim(0.0, max(6.4, ax_size.get_xlim()[1]))
     _include_y_range(ax_size, 0.38, 0.66)
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
@@ -398,9 +401,9 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
-        ncol=4,
+        ncol=5,
         frameon=False,
-        columnspacing=1.1,
+        columnspacing=0.9,
         handlelength=2.1,
     )
     _save_pdf(figure, out_dir, "fig-tabbench-bio-curves")
@@ -460,9 +463,9 @@ def plot_scaling(scaling_path: Path, out_dir: Path, runs: dict) -> None:
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
-        ncol=4,
+        ncol=5,
         frameon=False,
-        columnspacing=1.2,
+        columnspacing=0.9,
     )
     _save_pdf(figure, out_dir, "fig-scaling")
     plt.close(figure)

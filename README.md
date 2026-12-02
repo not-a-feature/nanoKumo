@@ -48,7 +48,7 @@ python train/train.py --bank banks/kumo-stage1/training.h5 --steps 100 --warmup 
 
 Each batch is standardized using `float64` support statistics, with a scale of `1.0` for constant or all-missing support columns, and clipped to `[-100, 100]`. Training optimizes models with Muon at peak learning rate `3e-4`, weight decay `0.1`, linear warmup, and cosine decay.
 
-Select `--size small` (`width=32`, 2 table layers, 2 ICL layers) or `--size medium` (`width=64`, 4 table layers, 5 ICL layers) for standalone nanoKumo training.
+Select `--size small` (`width=32`, 2 table layers, 2 ICL layers, 16 inducing points), `--size medium` (`width=64`, 4 table layers, 5 ICL layers, 16 inducing points), or `--size large` (`width=96`, 2 table layers, 4 ICL layers, 128 inducing points, `icl_width=384`) for standalone nanoKumo training.
 
 ```sh
 python train/train.py --bank banks/kumo-stage1/training.h5 --size medium \
@@ -84,6 +84,23 @@ The model takes floating-point features `x[B, S+Q, C]` matching the model's dtyp
 nanoKumo uses separate pre-RMSNorm for queries and sources and normalizes projected queries and keys within each head. Column-read, row-mixing, and in-context blocks use learned per-head log-length scaling; row-mixing blocks also apply a bounded gate to normalized queries before length scaling. Zero-initialized attention and feed-forward outputs make each block start as an identity on its query stream.
 
 The implementation uses full multi-head attention and a single inference pass for tabular classification. [Kumo Tabular report](https://arxiv.org/html/2611.23001v1#S2) · [Reference model](https://github.com/NVIDIA/structured-data-models/tree/main/sdm/models/kumo/tabular)
+
+### Comparison with NVIDIA Kumo Tabular
+
+| Aspect | `nanoKumo-S` | `nanoKumo-M` | `nanoKumo-L` | Kumo Tabular S | Kumo Tabular M |
+|---|---:|---:|---:|---:|---:|
+| Parameters (`K=14` / ref) | 362,622 | 2,039,382 | 5,540,014 | ~27.5M | 61,485,274 |
+| Cell width (`width`) | 32 | 64 | 96 | 128 | 256 |
+| Table layers (`table_layers`) | 2 | 4 | 2 | 4 | 6 |
+| Encoder heads (`num_heads`) | 4 | 4 | 4 | 4 | 4 |
+| Inducing points (`inducing_points`) | 16 | 16 | 128 | 128 | 256 |
+| Fourier frequencies (`frequencies`) | 32 | 32 | 32 | 32 | 32 |
+| Readout tokens (`num_readouts`) | 4 | 4 | 4 | 4 | 4 |
+| Row-to-ICL projection | `Identity` (128) | `Linear(256→192)` | `Identity` (384) | `Identity` (512) | `Linear(1024→512)` |
+| ICL layers (`icl_layers`) | 2 | 5 | 4 | 12 | 24 |
+| ICL width / heads | 128 / 8 | 192 / 8 | 384 / 8 | 512 / 8 | 512 / 8 |
+| Query-KV GQA heads | Full MHA | Full MHA | Full MHA | Full MHA | 2 KV heads |
+| Inference / >10 classes | Single pass | Single pass | Single pass | Ensembling + ECOC | Ensembling + ECOC |
 
 ## Evaluation
 

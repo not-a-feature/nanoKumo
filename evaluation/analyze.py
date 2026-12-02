@@ -12,10 +12,12 @@ MODELS = (
     "nanokumo-small",
     "nanotabicl",
     "nanokumo-medium",
+    "nanokumo-large",
 )
 DEFAULT_PAIRS = (
     ("nanokumo-small", "nanotabpfn"),
     ("nanokumo-medium", "nanotabicl"),
+    ("nanokumo-large", "nanotabicl"),
 )
 
 
