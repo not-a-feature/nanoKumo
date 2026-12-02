@@ -85,23 +85,6 @@ nanoKumo uses separate pre-RMSNorm for queries and sources and normalizes projec
 
 The implementation uses full multi-head attention and a single inference pass for tabular classification. [Kumo Tabular report](https://arxiv.org/html/2611.23001v1#S2) · [Reference model](https://github.com/NVIDIA/structured-data-models/tree/main/sdm/models/kumo/tabular)
 
-### Comparison with NVIDIA Kumo Tabular
-
-| Aspect | `nanoKumo-S` | `nanoKumo-M` | `nanoKumo-L` | Kumo Tabular S | Kumo Tabular M |
-|---|---:|---:|---:|---:|---:|
-| Parameters (`K=14` / ref) | 362,622 | 2,039,382 | 5,540,014 | ~27.5M | 61,485,274 |
-| Cell width (`width`) | 32 | 64 | 96 | 128 | 256 |
-| Table layers (`table_layers`) | 2 | 4 | 2 | 4 | 6 |
-| Encoder heads (`num_heads`) | 4 | 4 | 4 | 4 | 4 |
-| Inducing points (`inducing_points`) | 16 | 16 | 128 | 128 | 256 |
-| Fourier frequencies (`frequencies`) | 32 | 32 | 32 | 32 | 32 |
-| Readout tokens (`num_readouts`) | 4 | 4 | 4 | 4 | 4 |
-| Row-to-ICL projection | `Identity` (128) | `Linear(256→192)` | `Identity` (384) | `Identity` (512) | `Linear(1024→512)` |
-| ICL layers (`icl_layers`) | 2 | 5 | 4 | 12 | 24 |
-| ICL width / heads | 128 / 8 | 192 / 8 | 384 / 8 | 512 / 8 | 512 / 8 |
-| Query-KV GQA heads | Full MHA | Full MHA | Full MHA | Full MHA | 2 KV heads |
-| Inference / >10 classes | Single pass | Single pass | Single pass | Ensembling + ECOC | Ensembling + ECOC |
-
 ## Evaluation
 
 Evaluate any checkpoint or release preset (`s`, `m`) on TabArena-Lite v0.1 (`repeat=0`, `fold=0` of OpenML suite 457) with [`evaluation/evaluate.py`](evaluation/evaluate.py):
