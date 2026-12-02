@@ -16,8 +16,8 @@ import time
 import h5py
 import numpy as np
 import openml
-from open_tabular_priors import sample_episode
 import open_tabular_priors
+import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -26,17 +26,18 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from nanokumo.classifier import _fit_preprocess, _transform_preprocess
-from nanokumo.model import NanoKumo
+from nanokumo.classifier import _fit_preprocess
+from nanokumo.model import NanoKumo, _sha256
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from evaluation.evaluate import subsample_support
 from train.train import (
     ADAMW_WEIGHT_DECAY,
     MAX_CLASSES,
     RECIPE_NAMES,
     RECIPE_WEIGHTS,
     SIZES,
-    standardize_episode,
+    sample_episodes,
     weighted_prior_mixture,
 )
 
@@ -49,7 +50,7 @@ TASK_IDS = (
     363705, 363706, 363707, 363708, 363711, 363712,
 )
 LEGACY_MAX_CLASSES = 10
-WIDE_CAP = 128
+MAX_FEATURES = 128
 MISSING_RATE = 0.10
 MODELS = (
     "nanotabpfn",
@@ -85,14 +86,6 @@ def _supports_bf16(device: torch.device) -> bool:
     return device.type == "cuda" and torch.cuda.is_bf16_supported()
 
 
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def _package_digest() -> str:
     root = Path(open_tabular_priors.__file__).parent
     digest = hashlib.sha256()
@@ -117,10 +110,7 @@ def _load_module(path: Path, name: str):
 
 
 def _impute_support_mean(x: torch.Tensor, support: int) -> torch.Tensor:
-    context = x[:, :support]
-    observed = ~context.isnan()
-    count = observed.sum(dim=1, keepdim=True).clamp_min(1)
-    means = context.masked_fill(~observed, 0).sum(dim=1, keepdim=True) / count
+    means = x[:, :support].nanmean(dim=1, keepdim=True).nan_to_num(0)
     return torch.where(x.isnan(), means, x)
 
 
@@ -176,45 +166,31 @@ def _generate_step_batch(
     task_args: tuple[int, int, object, int, str, int],
 ) -> tuple[int, str, int, int, np.ndarray, np.ndarray, np.ndarray]:
     step, batch_size, config, support, recipe_name, seed = task_args
-    rows, cols, n_classes = config.n_rows, config.n_features, config.n_classes
-    x_raw = np.empty((batch_size, rows, cols), dtype=np.float32)
-    y_raw = np.empty((batch_size, rows), dtype=np.int64)
-    cat_raw = np.empty((batch_size, cols), dtype=np.bool_)
-    base_index = step * batch_size
-    for b in range(batch_size):
-        ep = sample_episode(config, seed=seed, index=base_index + b)
-        assert len(ep.y_context) == support and len(ep.y_query) == rows - support
-        assert np.unique(ep.y_context).tolist() == list(range(n_classes))
-        assert ((0 <= ep.y_query) & (ep.y_query < n_classes)).all()
-        assert ep.categorical.shape == (cols,) and ep.categorical.dtype == np.bool_
-        x_raw[b] = np.concatenate((ep.X_context, ep.X_query), axis=0)
-        y_raw[b] = np.concatenate((ep.y_context, ep.y_query), axis=0)
-        cat_raw[b] = ep.categorical
-    x_std = standardize_episode(
-        torch.from_numpy(x_raw), support, torch.from_numpy(cat_raw)
+    x_std, y_support, y_query, categorical = sample_episodes(
+        config, batch_size, support, config.n_rows - support, config.n_features,
+        config.n_classes, seed, step,
     )
-    assert not x_std.isinf().any()
     return (
         step,
         recipe_name,
         support,
-        n_classes,
+        config.n_classes,
         x_std.numpy().astype(np.float32),
-        y_raw.astype(np.uint8),
-        cat_raw,
+        torch.cat((y_support, y_query), dim=1).numpy().astype(np.uint8),
+        categorical.numpy(),
     )
 
 
 def _prepare_training_bank(out: Path, steps: int, batch_size: int, data_seed: int, workers: int) -> None:
     bank_path = out / "training.h5"
     sha_path = out / "bank.sha256"
-    mix = weighted_prior_mixture(max_classes=MAX_CLASSES, wide_cap=WIDE_CAP, missing_rate=MISSING_RATE)
+    mix = weighted_prior_mixture(max_classes=MAX_CLASSES, max_features=MAX_FEATURES, missing_rate=MISSING_RATE)
     cfg = {
         "steps": steps,
         "batch_size": batch_size,
         "data_seed": data_seed,
         "max_classes": MAX_CLASSES,
-        "wide_cap": WIDE_CAP,
+        "wide_cap": MAX_FEATURES,  # the key that existing banks record
         "missing_rate": [0.0, MISSING_RATE],
         "categorical_mask": True,
         "categorical_missing_value": -1,
@@ -228,7 +204,7 @@ def _prepare_training_bank(out: Path, steps: int, batch_size: int, data_seed: in
         with h5py.File(bank_path, "r") as handle:
             assert json.loads(handle.attrs["config"]) == cfg, "Training bank config mismatch"
             assert len(handle) == steps, "Training bank step count mismatch"
-        assert sha_path.exists() and sha_path.read_text(encoding="utf-8").strip() == _sha256_file(bank_path)
+        assert sha_path.exists() and sha_path.read_text(encoding="utf-8").strip() == _sha256(bank_path)
         print("Reusing verified training.h5", flush=True)
         return
 
@@ -282,7 +258,7 @@ def _prepare_training_bank(out: Path, steps: int, batch_size: int, data_seed: in
                     print(f"Prepared training bank: {step + 1}/{steps}", flush=True)
         handle.attrs["recipe_episode_counts"] = json.dumps(counts, sort_keys=True)
     tmp_path.replace(bank_path)
-    sha = _sha256_file(bank_path)
+    sha = _sha256(bank_path)
     tmp_sha = sha_path.with_suffix(".tmp")
     tmp_sha.write_text(f"{sha}\n", encoding="utf-8")
     tmp_sha.replace(sha_path)
@@ -290,9 +266,8 @@ def _prepare_training_bank(out: Path, steps: int, batch_size: int, data_seed: in
 
 
 def _preprocess_fold(frame_train, frame_query) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    columns, categorical, encoder, scaler, support = _fit_preprocess(frame_train)
-    query = _transform_preprocess(frame_query, columns, categorical, encoder, scaler)
-    return support.astype(np.float32), query.astype(np.float32), categorical
+    preprocess, categorical = _fit_preprocess(frame_train)
+    return preprocess(frame_train).astype(np.float32), preprocess(frame_query).astype(np.float32), categorical
 
 
 def _prepare_tabarena_lite(out: Path, max_support: int, eval_seed: int) -> dict:
@@ -304,7 +279,7 @@ def _prepare_tabarena_lite(out: Path, max_support: int, eval_seed: int) -> dict:
         assert manifest["max_support"] == max_support and manifest["eval_seed"] == eval_seed
         assert manifest["categorical_encoding"] == "order_preserving_minus1"
         for entry in manifest["folds"]:
-            assert _sha256_file(arena_dir / entry["file"]) == entry["sha256"]
+            assert _sha256(arena_dir / entry["file"]) == entry["sha256"]
         print(f"Reusing verified TabArena-Lite cache ({len(manifest['folds'])} tasks)", flush=True)
         return manifest
 
@@ -329,20 +304,12 @@ def _prepare_tabarena_lite(out: Path, max_support: int, eval_seed: int) -> dict:
         assert len(train_idx) + len(query_idx) == len(frame), (
             f"Task {task_id} split size mismatch: {len(train_idx)}+{len(query_idx)} != {len(frame)}"
         )
-        if len(train_idx) > max_support:
-            rng = np.random.default_rng(eval_seed)
-            shuffled = rng.permutation(train_idx)
-            _, first = np.unique(y.iloc[shuffled], return_index=True)
-            mandatory = shuffled[first]
-            remainder = shuffled[~np.isin(shuffled, mandatory)]
-            selected = np.concatenate((mandatory, remainder[: max_support - len(mandatory)]))
-        else:
-            selected = np.asarray(train_idx)
+        selected = subsample_support(train_idx, y, max_support, eval_seed)
 
         classes, y_support = np.unique(y.iloc[selected], return_inverse=True)
         assert len(classes) == k, f"Task {task_id} support misses classes"
-        class_to_id = {c: idx for idx, c in enumerate(classes)}
-        y_query = np.array([class_to_id[val] for val in y.iloc[query_idx]], dtype=np.int64)
+        y_query = pd.Index(classes).get_indexer(y.iloc[query_idx]).astype(np.int64, copy=False)
+        assert (y_query >= 0).all(), f"Task {task_id} has query labels missing from support"
         x_support, x_query, categorical = _preprocess_fold(
             frame.iloc[selected], frame.iloc[query_idx]
         )
@@ -373,7 +340,7 @@ def _prepare_tabarena_lite(out: Path, max_support: int, eval_seed: int) -> dict:
             "features": int(x_support.shape[1]),
             "n_categorical": int(categorical.sum()),
             "file": npz_name,
-            "sha256": _sha256_file(final_npz),
+            "sha256": _sha256(final_npz),
         })
         print(f"Cached task {task_id} ({dataset.name}, K={k}, S={len(selected)}, Q={len(query_idx)}, C={x_support.shape[1]}, cat={int(categorical.sum())})", flush=True)
 
@@ -471,7 +438,7 @@ def cmd_prepare(args: argparse.Namespace) -> None:
     args.out.mkdir(parents=True, exist_ok=True)
     _prepare_training_bank(args.out, args.steps, args.batch_size, args.data_seed, args.workers)
     manifest = _prepare_tabarena_lite(args.out, args.max_support, args.eval_seed)
-    manifest_sha = _sha256_file(args.out / "tabarena_lite" / "manifest.json")
+    manifest_sha = _sha256(args.out / "tabarena_lite" / "manifest.json")
     _run_baselines(args.out, manifest, manifest_sha)
 
 
@@ -592,11 +559,11 @@ def _build_optimizers(
 def cmd_train_eval(args: argparse.Namespace) -> None:
     bank_dir = args.bank_dir or args.out
     bank_path = bank_dir / "training.h5"
-    bank_sha = _sha256_file(bank_path)
+    bank_sha = _sha256(bank_path)
     assert bank_sha == (bank_dir / "bank.sha256").read_text(encoding="utf-8").strip()
     arena_dir = args.out / "tabarena_lite"
     manifest_path = arena_dir / "manifest.json"
-    manifest_sha = _sha256_file(manifest_path)
+    manifest_sha = _sha256(manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["categorical_encoding"] == "order_preserving_minus1", (
         f"Incompatible TabArena-Lite fold cache at {manifest_path}: re-run prepare"
@@ -771,7 +738,7 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
                             checkpoint["model_kwargs"] = ICL_MODEL_KWARGS
                         torch.save(checkpoint, tmp_ckpt)
                         tmp_ckpt.replace(ckpt_path)
-                        ckpt_sha = _sha256_file(ckpt_path)
+                        ckpt_sha = _sha256(ckpt_path)
                         eval_path = run_dir / "eval" / f"step-{step:06d}.jsonl"
                         pred_dir = run_dir / "predictions" / f"step-{step:06d}"
                         if device.type == "cuda":
@@ -816,7 +783,7 @@ def cmd_train_eval(args: argparse.Namespace) -> None:
                     **({"training_prior": bank_cfg["training_prior"]} if "training_prior" in bank_cfg else {}),
                     "bank_sha256": bank_sha,
                     "manifest_sha256": manifest_sha,
-                    "model_file_sha256": _sha256_file(model_src),
+                    "model_file_sha256": _sha256(model_src),
                     "gpu_name": gpu_name,
                     "torch_version": torch.__version__,
                     "train_time_s": train_time_s,
@@ -1045,7 +1012,7 @@ def cmd_invariants(args: argparse.Namespace) -> None:
         # Activate zero-initialized residual projections so attention paths contribute.
         with torch.no_grad():
             for block in (*model.column_read, *model.column_write, *model.row_mix, *model.icl):
-                nn.init.normal_(block.output.weight, std=0.02)
+                nn.init.normal_(block.out_proj.weight, std=0.02)
                 nn.init.normal_(block.ff[-1].weight, std=0.02)
         _verify_tokenizer_edge_cases(model, device)
         s, q, c = 24, 12, 8

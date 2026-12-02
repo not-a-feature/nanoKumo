@@ -7,12 +7,12 @@ requires-python = ">=3.13"
 dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
-    "scikit-learn>=1.4",
+    "scikit-learn>=1.6",
     "torch>=2.4,<3",
 ]
 
 [project.optional-dependencies]
-train = ["open-tabular-priors>=0.1.1"]
+train = ["open-tabular-priors>=0.1.1", "tyro>=0.9"]
 eval = ["openml>=0.15"]
 
 [build-system]

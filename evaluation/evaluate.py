@@ -11,6 +11,17 @@ from nanokumo.classifier import NanoKumoClassifier
 from nanokumo.model import resolve_checkpoint
 
 
+def subsample_support(train: np.ndarray, y, max_support: int, seed: int) -> np.ndarray:
+    """Keep the training rows up to `max_support`; above it, draw that many, one of each class first."""
+    if len(train) <= max_support:
+        return np.asarray(train)
+    shuffled = np.random.default_rng(seed).permutation(train)
+    _, first = np.unique(y.iloc[shuffled], return_index=True)
+    mandatory = shuffled[first]
+    remainder = shuffled[~np.isin(shuffled, mandatory)]
+    return np.concatenate((mandatory, remainder[: max_support - len(mandatory)]))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Evaluate a nanoKumo checkpoint on TabArena-Lite v0.1"
@@ -55,17 +66,7 @@ def main() -> None:
                 X, y, _, _ = dataset.get_data(
                     target=task.target_name, dataset_format="dataframe"
                 )
-                if len(train) > args.max_support:
-                    # Preserve one example per class before sampling the remaining support.
-                    shuffled = np.random.default_rng(args.seed).permutation(train)
-                    _, first = np.unique(y.iloc[shuffled], return_index=True)
-                    mandatory = shuffled[first]
-                    remainder = shuffled[~np.isin(shuffled, mandatory)]
-                    selected = np.concatenate(
-                        (mandatory, remainder[: args.max_support - len(mandatory)])
-                    )
-                else:
-                    selected = train
+                selected = subsample_support(train, y, args.max_support, args.seed)
                 estimator = NanoKumoClassifier(
                     checkpoint, args.device, args.query_batch_size
                 )

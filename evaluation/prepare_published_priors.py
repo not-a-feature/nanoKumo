@@ -12,7 +12,10 @@ import h5py
 import numpy as np
 import torch
 
-from benchmark import MAX_CLASSES, _sha256_file, standardize_episode
+from nanokumo.model import _sha256
+
+from benchmark import MAX_CLASSES
+from train.train import standardize_episode
 
 PFN_DUMP_SHA256 = "410707b2205cf3bb4d9587fb79a7778e9cd0f1101d8daee81226ba5d40c70823"
 ICL_REVISION = "4a7f9c7648f05c3efb34555e088105405a707469"
@@ -173,14 +176,14 @@ def main():
         metadata = {
             "nvidia_revision": KUMO_REVISION, "classification_stage": 1,
             "rows": 1024, "support_fraction": [0.3, 0.9], "class_limit": 10,
-            "prior_sha256": _sha256_file(args.upstream / "kumo/prior.py"),
-            "loader_sha256": _sha256_file(args.upstream / "kumo/loader.py"),
+            "prior_sha256": _sha256(args.upstream / "kumo/prior.py"),
+            "loader_sha256": _sha256(args.upstream / "kumo/loader.py"),
         }
     else:
-        assert _sha256_file(args.pfn_dump) == PFN_DUMP_SHA256, "Unexpected nanoTabPFN dump checksum"
+        assert _sha256(args.pfn_dump) == PFN_DUMP_SHA256, "Unexpected nanoTabPFN dump checksum"
         metadata = {"pfn_dump_sha256": PFN_DUMP_SHA256, "rows": ROWS, "features": COLS, "class_limit": 2}
         if args.source == "icl-dump":
-            metadata.update(icl_revision=ICL_REVISION, prior_sha256=_sha256_file(args.upstream / "nanotabicl-prior.py"))
+            metadata.update(icl_revision=ICL_REVISION, prior_sha256=_sha256(args.upstream / "nanotabicl-prior.py"))
     config = {
         "steps": args.steps, "batch_size": args.batch_size, "data_seed": args.seed,
         "max_classes": MAX_CLASSES, "categorical_mask": True,
@@ -193,7 +196,7 @@ def main():
     if bank_path.exists():
         with h5py.File(bank_path, "r") as bank:
             assert json.loads(bank.attrs["config"]) == config and len(bank) == args.steps
-        assert sha_path.read_text(encoding="utf-8").strip() == _sha256_file(bank_path)
+        assert sha_path.read_text(encoding="utf-8").strip() == _sha256(bank_path)
         print(f"Reusing verified {bank_path}", flush=True)
         return
 
@@ -206,7 +209,7 @@ def main():
                 print(f"{args.source}: prepared {step + 1}/{args.steps} batches", flush=True)
         assert len(bank) == args.steps
         bank.attrs["recipe_episode_counts"] = json.dumps({args.source: args.steps * args.batch_size})
-    sha = _sha256_file(tmp)
+    sha = _sha256(tmp)
     tmp.replace(bank_path)
     temp_sha = sha_path.with_suffix(".tmp")
     temp_sha.write_text(f"{sha}\n", encoding="utf-8")

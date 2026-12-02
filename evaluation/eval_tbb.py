@@ -15,13 +15,8 @@ from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_is_fitted
 import torch
 
-from nanokumo.classifier import (
-    NanoKumoClassifier,
-    _as_frame,
-    _fit_preprocess,
-    _transform_preprocess,
-)
-from nanokumo.model import resolve_checkpoint
+from nanokumo.classifier import NanoKumoClassifier, _as_frame, _fit_preprocess
+from nanokumo.model import _sha256, resolve_checkpoint
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from benchmark import (
@@ -31,7 +26,6 @@ from benchmark import (
     _ICLAdapter,
     _PFNAdapter,
     _atomic_write_json,
-    _sha256_file,
     _supports_bf16,
 )
 
@@ -120,7 +114,7 @@ class _AdapterClassifier(ClassifierMixin, BaseEstimator):
             f"Checkpoint supports 2 to {max_classes} classes, got {len(classes)}"
         )
 
-        columns, categorical, encoder, scaler, support = _fit_preprocess(frame)
+        preprocess, _ = _fit_preprocess(frame)
 
         if self.kind == "nanotabpfn":
             adapter = _PFNAdapter(Path(self.model_file), max_classes)
@@ -135,11 +129,8 @@ class _AdapterClassifier(ClassifierMixin, BaseEstimator):
         self.n_features_in_ = frame.shape[1]
         self.input_columns_ = frame.columns
         self._fitted_on_dataframe_ = isinstance(X, pd.DataFrame)
-        self.columns_ = columns
-        self.categorical_ = categorical
-        self.encoder_ = encoder
-        self.scaler_ = scaler
-        self.x_support_ = torch.as_tensor(support, dtype=torch.float32, device=self.device)
+        self.preprocess_ = preprocess
+        self.x_support_ = torch.as_tensor(preprocess(frame), dtype=torch.float32, device=self.device)
         self.y_support_ = torch.as_tensor(labels, dtype=torch.long, device=self.device)[None]
         return self
 
@@ -160,17 +151,11 @@ class _AdapterClassifier(ClassifierMixin, BaseEstimator):
                 frame = frame.set_axis(self.input_columns_, axis="columns")
         else:
             frame.columns = self.input_columns_
-        query = _transform_preprocess(
-            frame, self.columns_, self.categorical_, self.encoder_, self.scaler_
-        )
-
         device = self.x_support_.device
+        query = torch.as_tensor(self.preprocess_(frame), dtype=torch.float32, device=device)
         use_bf16 = _supports_bf16(device)
         probs = []
-        for start in range(0, len(query), self.query_batch_size):
-            batch = torch.as_tensor(
-                query[start : start + self.query_batch_size], dtype=torch.float32, device=device
-            )
+        for batch in query.split(self.query_batch_size):
             with torch.autocast(device_type=device.type, dtype=torch.bfloat16, enabled=use_bf16):
                 logits = self.model_(torch.cat((self.x_support_, batch), dim=0)[None], self.y_support_)[
                     0, :, : len(self.classes_)
@@ -316,7 +301,7 @@ def cmd_suite(args: argparse.Namespace) -> None:
             for seed in args.seeds:
                 ckpt = args.run_dir / model / f"seed-{seed}" / "checkpoints" / f"step-{step:06d}.pt"
                 assert ckpt.is_file(), f"Missing checkpoint: {ckpt}"
-                ckpt_sha = _sha256_file(ckpt)
+                ckpt_sha = _sha256(ckpt)
                 datasets = _default_datasets(kind, ckpt)
                 out_dir = _step_dir(args.run_dir, model, seed, step)
                 meta_path = out_dir / "tbb_meta.json"
