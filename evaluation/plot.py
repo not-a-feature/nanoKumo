@@ -413,16 +413,16 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
 def plot_scaling(scaling_path: Path, out_dir: Path, runs: dict) -> None:
     payload = json.loads(scaling_path.read_text(encoding="utf-8"))
     records = payload["records"]
-    figure = plt.figure(figsize=(TEXT_WIDTH_IN, 2.75), layout="none")
+    figure = plt.figure(figsize=(TEXT_WIDTH_IN, 2.95), layout="none")
     gs = figure.add_gridspec(
-        1, 2, left=0.085, right=0.985, top=0.89, bottom=0.27, wspace=0.20
+        1, 2, left=0.085, right=0.985, top=0.89, bottom=0.33, wspace=0.20
     )
     ax_rows = figure.add_subplot(gs[0, 0])
     ax_cols = figure.add_subplot(gs[0, 1])
 
     for axis_name, x_key, ax, title, xlabel, xticks in (
-        ("rows", "support", ax_rows, "(a) Support rows (C=16)", "Support rows (S)", (128, 512, 2048, 4096)),
-        ("cols", "features", ax_cols, "(b) Features (S=256)", "Features (C)", (8, 32, 128)),
+        ("rows", "support", ax_rows, "(a) Train rows ($C=16$)", r"Train rows ($N_{\mathrm{tr}}$)", (128, 512, 2048, 4096)),
+        ("cols", "features", ax_cols, r"(b) Features ($N_{\mathrm{tr}}=256$)", "Features ($C$)", (8, 32, 128)),
     ):
         for model in MODELS:
             pts = sorted(
@@ -449,8 +449,8 @@ def plot_scaling(scaling_path: Path, out_dir: Path, runs: dict) -> None:
         ax.xaxis.set_minor_formatter(NullFormatter())
         ax.yaxis.set_major_formatter(ScalarFormatter())
         ax.yaxis.set_minor_formatter(NullFormatter())
-        ax.set_yticks([2, 3, 4, 6, 8, 10])
-        _include_y_range(ax, 2.0, 10.2)
+        ax.set_yticks([2, 3, 4, 6, 8, 10, 14])
+        _include_y_range(ax, 2.0, 14.0)
         ax.set_title(title)
         ax.set_xlabel(xlabel)
         ax.grid(True, which="major", color="#e3e6eb", linewidth=0.65)
@@ -463,9 +463,9 @@ def plot_scaling(scaling_path: Path, out_dir: Path, runs: dict) -> None:
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
-        ncol=5,
+        ncol=3,
         frameon=False,
-        columnspacing=0.9,
+        columnspacing=1.1,
     )
     _save_pdf(figure, out_dir, "fig-scaling")
     plt.close(figure)
