@@ -13,10 +13,11 @@ from analyze import DATA, MODELS, _summarize_model, load_benchmark
 TEXT_WIDTH_IN = 6.69
 
 STYLES = {
-    "nanotabpfn": {"label": "nanoTabPFN (0.36M)", "color": "#b56810", "marker": "s", "ls": "--"},
-    "nanokumo-small": {"label": "nanoKumo-S (0.36M)", "color": "#176184", "marker": "o", "ls": "-"},
-    "nanotabicl": {"label": "nanoTabICL (2.02M)", "color": "#822453", "marker": "D", "ls": "-."},
-    "nanokumo-medium": {"label": "nanoKumo-M (2.03M)", "color": "#0e8a6d", "marker": "^", "ls": "-"},
+    "nanotabpfn": {"label": "nanoTabPFN", "color": "#b56810", "marker": "s", "ls": "--"},
+    "nanokumo-small": {"label": "nanoKumo-S", "color": "#176184", "marker": "o", "ls": "-"},
+    "nanotabicl": {"label": "nanoTabICL", "color": "#822453", "marker": "D", "ls": "-."},
+    "nanokumo-medium": {"label": "nanoKumo-M", "color": "#0e8a6d", "marker": "^", "ls": "-"},
+    "nanokumo-large": {"label": "nanoKumo-L", "color": "#2b4c7e", "marker": "v", "ls": "-"},
 }
 
 BASELINES = (
@@ -88,17 +89,23 @@ def _rolling_mean(values: np.ndarray, window: int = 5) -> np.ndarray:
     )
 
 
+def _model_label(model: str, runs: dict) -> str:
+    seeds = runs[model]
+    params = seeds[min(seeds)]["run"]["params"]
+    return f'{STYLES[model]["label"]} ({params / 1e6:.2f}M)'
+
+
+def _include_y_range(ax: plt.Axes, low: float, high: float) -> None:
+    data_low, data_high = ax.get_ylim()
+    ax.set_ylim(min(low, data_low), max(high, data_high))
+
+
 def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     runs = loaded["runs"]
     binary_ids = loaded["binary_ids"]
     multi_ids = loaded["multi_ids"]
     baselines = loaded["baselines"]
-    summaries = {
-        m: _summarize_model(runs[m], binary_ids, multi_ids)
-        for m in MODELS
-        if m in runs
-    }
-    assert summaries, "No model evaluations found to plot"
+    summaries = {m: _summarize_model(runs[m], binary_ids, multi_ids) for m in MODELS}
 
     figure = plt.figure(figsize=(TEXT_WIDTH_IN, 5.15), layout="none")
     gs = figure.add_gridspec(
@@ -110,8 +117,6 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_loss = figure.add_subplot(gs[1, 1])
 
     for model in MODELS:
-        if model not in summaries:
-            continue
         info = summaries[model]
         style = STYLES[model]
         steps = sorted(int(s) for s in info["steps"])
@@ -126,7 +131,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
             marker=style["marker"],
             markersize=3.8,
             linewidth=1.4,
-            label=style["label"],
+            label=_model_label(model, runs),
         )
         if np.any(bin_sds > 0):
             ax_bin.fill_between(
@@ -194,35 +199,29 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_bin.set_title("(a) Binary ROC AUC")
     ax_bin.set_xlabel("Training time (s)")
     ax_bin.set_ylabel(f"Binary ROC AUC ({len(binary_ids)} tasks)")
-    ax_bin.set_ylim(0.48, 0.85)
+    _include_y_range(ax_bin, 0.48, 0.85)
     ax_bin.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_bin.spines[["top", "right"]].set_visible(False)
 
     ax_multi.set_title("(b) Multiclass log loss")
     ax_multi.set_xlabel("Training time (s)")
     ax_multi.set_ylabel(f"Multiclass log loss ({len(multi_ids)} tasks)")
-    ax_multi.set_ylim(0.22, 0.92)
+    _include_y_range(ax_multi, 0.22, 0.92)
     ax_multi.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_multi.spines[["top", "right"]].set_visible(False)
 
     final_step = str(max(int(s) for s in next(iter(summaries.values()))["steps"]))
-    # Small horizontal dodge separates overlapping 0.36M and ~2.02M error bars cleanly.
-    x_dodge = {
-        "nanotabpfn": -0.04,
-        "nanokumo-small": 0.04,
-        "nanotabicl": -0.04,
-        "nanokumo-medium": 0.04,
-    }
     label_offsets = {
         "nanotabpfn": (6, 0, "left", "center"),
         "nanokumo-small": (6, 0, "left", "center"),
-        "nanotabicl": (-6, 2, "right", "center"),
+        "nanotabicl": (6, 2, "left", "center"),
         "nanokumo-medium": (6, -3, "left", "center"),
+        "nanokumo-large": (-6, -2, "right", "center"),
     }
     for model, info in summaries.items():
         style = STYLES[model]
         entry = info["steps"][final_step]
-        params_m = info["params"] / 1e6 + x_dodge[model]
+        params_m = info["params"] / 1e6
         mean = entry["binary_auc_mean"]
         sd = entry["binary_auc_sd"]
         ax_size.errorbar(
@@ -251,12 +250,12 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_size.set_title(f"(c) Final AUC by model size (step {int(final_step):,})")
     ax_size.set_xlabel("Parameters (millions)")
     ax_size.set_ylabel(f"Binary ROC AUC ({len(binary_ids)} tasks)")
-    ax_size.set_xlim(0.0, 2.55)
-    ax_size.set_ylim(0.630, 0.792)
+    ax_size.set_xlim(0.0, max(6.4, ax_size.get_xlim()[1]))
+    _include_y_range(ax_size, 0.630, 0.792)
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
 
-    ax_loss.set_title("(d) Shared-bank training loss")
+    ax_loss.set_title("(d) Training loss")
     ax_loss.set_xlabel("Training steps")
     ax_loss.set_ylabel("Query cross-entropy")
     ax_loss.grid(axis="y", color="#e3e6eb", linewidth=0.65)
@@ -268,9 +267,9 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
-        ncol=4,
+        ncol=5,
         frameon=False,
-        columnspacing=1.1,
+        columnspacing=0.9,
         handlelength=2.1,
     )
     _save_pdf(figure, out_dir, "fig-learning-curves")
@@ -318,7 +317,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
                 marker=style["marker"],
                 markersize=3.8,
                 linewidth=1.4,
-                label=style["label"] if add_label else None,
+                label=_model_label(model, runs) if add_label else None,
             )
             if np.any(sds > 0):
                 ax.fill_between(times, means - sds, means + sds, color=style["color"], alpha=0.14)
@@ -333,34 +332,29 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     ax_f1.set_title("(a) Macro F1")
     ax_f1.set_xlabel("Training time (s)")
     ax_f1.set_ylabel(f"Macro F1 ({n_tasks} tasks)")
-    ax_f1.set_ylim(0.28, 0.78)
+    _include_y_range(ax_f1, 0.28, 0.78)
     ax_f1.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_f1.spines[["top", "right"]].set_visible(False)
 
     ax_ba.set_title("(b) Balanced accuracy")
     ax_ba.set_xlabel("Training time (s)")
     ax_ba.set_ylabel(f"Balanced accuracy ({n_tasks} tasks)")
-    ax_ba.set_ylim(0.38, 0.78)
+    _include_y_range(ax_ba, 0.38, 0.78)
     ax_ba.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_ba.spines[["top", "right"]].set_visible(False)
 
     final_step = str(max(int(s) for s in tbb_steps[MODELS[0]]))
-    x_dodge = {
-        "nanotabpfn": -0.04,
-        "nanokumo-small": 0.04,
-        "nanotabicl": -0.04,
-        "nanokumo-medium": 0.04,
-    }
     label_offsets = {
         "nanotabpfn": (6, 0, "left", "center"),
         "nanokumo-small": (6, 0, "left", "center"),
-        "nanotabicl": (-6, -2, "right", "center"),
+        "nanotabicl": (6, -2, "left", "center"),
         "nanokumo-medium": (6, 2, "left", "center"),
+        "nanokumo-large": (-6, 2, "right", "center"),
     }
     for model in MODELS:
         style = STYLES[model]
         entry = tbb_steps[model][final_step]
-        params_m = summaries[model]["params"] / 1e6 + x_dodge[model]
+        params_m = summaries[model]["params"] / 1e6
         mean = entry["f1_macro_mean"]
         sd = entry["f1_macro_sd"]
         ax_size.errorbar(
@@ -389,15 +383,15 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     ax_size.set_title(f"(c) Final macro F1 by model size (step {int(final_step):,})")
     ax_size.set_xlabel("Parameters (millions)")
     ax_size.set_ylabel(f"Macro F1 ({n_tasks} tasks)")
-    ax_size.set_xlim(0.0, 2.55)
-    ax_size.set_ylim(0.38, 0.66)
+    ax_size.set_xlim(0.0, max(6.4, ax_size.get_xlim()[1]))
+    _include_y_range(ax_size, 0.38, 0.66)
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
 
-    ax_elo.set_title("(d) Elo rating (v1.5.0 pool)")
+    ax_elo.set_title(f"(d) Elo rating ({payload['baseline_release']} pool)")
     ax_elo.set_xlabel("Training time (s)")
     ax_elo.set_ylabel(f"Elo ({n_tasks} tasks)")
-    ax_elo.set_ylim(480, 1400)
+    _include_y_range(ax_elo, 480, 1400)
     ax_elo.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_elo.spines[["top", "right"]].set_visible(False)
 
@@ -407,28 +401,28 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
-        ncol=4,
+        ncol=5,
         frameon=False,
-        columnspacing=1.1,
+        columnspacing=0.9,
         handlelength=2.1,
     )
     _save_pdf(figure, out_dir, "fig-tabbench-bio-curves")
     plt.close(figure)
 
 
-def plot_scaling(scaling_path: Path, out_dir: Path) -> None:
+def plot_scaling(scaling_path: Path, out_dir: Path, runs: dict) -> None:
     payload = json.loads(scaling_path.read_text(encoding="utf-8"))
     records = payload["records"]
-    figure = plt.figure(figsize=(TEXT_WIDTH_IN, 2.75), layout="none")
+    figure = plt.figure(figsize=(TEXT_WIDTH_IN, 2.95), layout="none")
     gs = figure.add_gridspec(
-        1, 2, left=0.085, right=0.985, top=0.89, bottom=0.27, wspace=0.20
+        1, 2, left=0.085, right=0.985, top=0.89, bottom=0.33, wspace=0.20
     )
     ax_rows = figure.add_subplot(gs[0, 0])
     ax_cols = figure.add_subplot(gs[0, 1])
 
     for axis_name, x_key, ax, title, xlabel, xticks in (
-        ("rows", "support", ax_rows, "(a) Support rows (C=16)", "Support rows (S)", (128, 512, 2048, 4096)),
-        ("cols", "features", ax_cols, "(b) Features (S=256)", "Features (C)", (8, 32, 128)),
+        ("rows", "support", ax_rows, "(a) Train rows ($C=16$)", r"Train rows ($N_{\mathrm{tr}}$)", (128, 512, 2048, 4096)),
+        ("cols", "features", ax_cols, r"(b) Features ($N_{\mathrm{tr}}=256$)", "Features ($C$)", (8, 32, 128)),
     ):
         for model in MODELS:
             pts = sorted(
@@ -446,7 +440,7 @@ def plot_scaling(scaling_path: Path, out_dir: Path) -> None:
                     marker=style["marker"],
                     markersize=4.2,
                     linewidth=1.4,
-                    label=style["label"],
+                    label=_model_label(model, runs),
                 )
         ax.set_xscale("log", base=2)
         ax.set_yscale("log")
@@ -455,8 +449,8 @@ def plot_scaling(scaling_path: Path, out_dir: Path) -> None:
         ax.xaxis.set_minor_formatter(NullFormatter())
         ax.yaxis.set_major_formatter(ScalarFormatter())
         ax.yaxis.set_minor_formatter(NullFormatter())
-        ax.set_yticks([2, 3, 4, 6, 8, 10])
-        ax.set_ylim(2.0, 10.2)
+        ax.set_yticks([2, 3, 4, 6, 8, 10, 14])
+        _include_y_range(ax, 2.0, 14.0)
         ax.set_title(title)
         ax.set_xlabel(xlabel)
         ax.grid(True, which="major", color="#e3e6eb", linewidth=0.65)
@@ -469,9 +463,9 @@ def plot_scaling(scaling_path: Path, out_dir: Path) -> None:
         labels,
         loc="lower center",
         bbox_to_anchor=(0.5, 0.01),
-        ncol=4,
+        ncol=3,
         frameon=False,
-        columnspacing=1.2,
+        columnspacing=1.1,
     )
     _save_pdf(figure, out_dir, "fig-scaling")
     plt.close(figure)
@@ -529,7 +523,7 @@ def _plot_dataset_grid(
                 marker=style["marker"],
                 markersize=2.4,
                 linewidth=1.05,
-                label=style["label"],
+                label=_model_label(model, runs),
             )
             if np.any(sd > 0):
                 ax.fill_between(steps, mean - sd, mean + sd, color=style["color"], alpha=0.12)
@@ -625,7 +619,7 @@ def plot_per_dataset(loaded: dict, out_dir: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DATA)
-    parser.add_argument("--out", type=Path, default=DATA.parent)
+    parser.add_argument("--out", type=Path, default=DATA.parent / "figures")
     args = parser.parse_args()
 
     args.out.mkdir(parents=True, exist_ok=True)
@@ -635,7 +629,7 @@ def main() -> None:
     plot_per_dataset(loaded, args.out)
     scaling_path = args.data / "scaling.json"
     assert scaling_path.is_file(), f"Missing scaling data: {scaling_path}"
-    plot_scaling(scaling_path, args.out)
+    plot_scaling(scaling_path, args.out, loaded["runs"])
     tbb_path = args.data / "tabbench_bio.json"
     assert tbb_path.is_file(), f"Missing TabBench-Bio data: {tbb_path}"
     plot_tabbench_bio_curves(tbb_path, loaded, args.out)

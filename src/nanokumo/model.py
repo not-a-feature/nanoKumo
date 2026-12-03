@@ -97,7 +97,7 @@ class AttentionBlock(nn.Module):
 
 
 class NanoKumo(nn.Module):
-    """Kumo-style classifier on dense batches of numerical tables."""
+    """Kumo-style classifier on dense batches of tables."""
 
     @classmethod
     def from_checkpoint(cls, model: str | Path = "m", device: str | torch.device = "cpu") -> Self:
@@ -105,12 +105,7 @@ class NanoKumo(nn.Module):
         path = resolve_checkpoint(model)
         checkpoint = torch.load(path, map_location="cpu", weights_only=True)
         net = cls(**checkpoint["model_kwargs"])
-        # Release v0.1.0 names the attention projections `query`, `key_value`, and `output`.
-        legacy = {".query.": ".query_proj.", ".key_value.": ".kv_proj.", ".output.": ".out_proj."}
-        state = checkpoint["model"]
-        for old, new in legacy.items():
-            state = {name.replace(old, new): value for name, value in state.items()}
-        net.load_state_dict(state)
+        net.load_state_dict(checkpoint["model"])
         return net.to(device).eval()
 
     def __init__(
@@ -121,26 +116,38 @@ class NanoKumo(nn.Module):
         table_layers: int = 2,
         icl_layers: int = 2,
         inducing_points: int = 16,
-        frequencies: int = 8,
+        frequencies: int = 32,
+        num_readouts: int = 4,
+        icl_width: int | None = None,
+        icl_heads: int | None = None,
     ) -> None:
         super().__init__()
         assert num_classes >= 2, "At least two output classes are required"
         assert (
             width > 0 and num_heads > 0 and width % (2 * num_heads) == 0
-        ), "Each head must have a positive even width"
-        assert min(table_layers, icl_layers, inducing_points, frequencies) > 0
+        ), "Each encoder head must have a positive even width"
+        assert min(table_layers, icl_layers, inducing_points, frequencies, num_readouts) > 0
+        row_width = num_readouts * width
+        icl_width = row_width if icl_width is None else icl_width
+        icl_heads = num_heads if icl_heads is None else icl_heads
+        assert (
+            icl_width > 0 and icl_heads > 0 and icl_width % icl_heads == 0
+        ), "icl_width must be a positive multiple of icl_heads"
         self.num_classes = num_classes
         self.head_width = width // num_heads
+        self.icl_width = icl_width
 
-        # Cell embedding: circular Fourier features + missingness + support cell labels.
-        self.frequencies = nn.Parameter(torch.randn(3, frequencies))
-        self.cell_project = nn.Linear(2 * frequencies, width)
+        # Cell embedding: circular Fourier features, missingness, and support labels.
+        self.num_frequencies = nn.Parameter(torch.randn(3, frequencies))
+        self.cat_frequencies = nn.Parameter(torch.randn(3, frequencies))
+        self.num_project = nn.Linear(2 * frequencies, width)
+        self.cat_project = nn.Linear(2 * frequencies, width)
         self.missing_project = nn.Linear(3, width, bias=False)
         self.cell_label = nn.Embedding(num_classes, width)
 
         # Table encoder: interleaved induced column attention and rotary within-row mixing.
         self.inducing = nn.Parameter(torch.randn(table_layers, inducing_points, width) * 0.02)
-        self.readouts = nn.Parameter(torch.randn(4, width) * 0.02)
+        self.readouts = nn.Parameter(torch.randn(num_readouts, width) * 0.02)
         self.column_read = nn.ModuleList(
             AttentionBlock(width, num_heads, "log") for _ in range(table_layers)
         )
@@ -151,24 +158,44 @@ class NanoKumo(nn.Module):
             AttentionBlock(width, num_heads, "gated") for _ in range(table_layers)
         )
 
-        # In-context learning: support-only row attention and prediction head.
-        row_width = 4 * width
+        # In-context learning: readout projection, support-only attention, and prediction head.
         self.row_norm = nn.RMSNorm(width)
-        self.row_label = nn.Embedding(num_classes, row_width)
-        self.icl = nn.ModuleList(
-            AttentionBlock(row_width, num_heads, "log") for _ in range(icl_layers)
+        self.row_project: nn.Module = (
+            nn.Linear(row_width, icl_width) if icl_width != row_width else nn.Identity()
         )
-        self.head = _mlp(row_width, 2 * row_width, num_classes)
+        self.row_label = nn.Embedding(num_classes, icl_width)
+        self.icl = nn.ModuleList(
+            AttentionBlock(icl_width, icl_heads, "log") for _ in range(icl_layers)
+        )
+        self.head = _mlp(icl_width, 2 * icl_width, num_classes)
 
-    def _embed_cells(self, x: Tensor, y_support: Tensor) -> Tensor:
-        support = y_support.shape[1]
+    def _embed_cells(
+        self, x: Tensor, y_support: Tensor, categorical: Tensor | None = None
+    ) -> Tensor:
+        support = y_support.size(1)
         missing = x.isnan()
-        mean = x[:, :support].float().nanmean(dim=1, keepdim=True).nan_to_num(0).to(x.dtype)
-        values = torch.where(missing, mean, x)
-
-        angles = _group(values)[..., None].float() * self.frequencies.float()
-        fourier = torch.cat((angles.sin(), angles.cos()), dim=-1).to(values.dtype)
-        cells = self.cell_project(fourier).sum(dim=-2)
+        mean = x[:, :support].float().nanmean(dim=1, keepdim=True).nan_to_num(0.0)
+        columns = x.size(-1)
+        if categorical is None:
+            categorical = torch.zeros((1, columns), dtype=torch.bool, device=x.device)
+        is_cat = _group(categorical.reshape(-1, columns))[:, None]
+        values = torch.where(missing, mean, x.float())
+        freq = torch.where(
+            is_cat[..., None], self.cat_frequencies.float(), self.num_frequencies.float()
+        )
+        angles = _group(values)[..., None] * freq
+        fourier = torch.cat((angles.sin(), angles.cos()), dim=-1).to(x.dtype)
+        num_sum = fourier.masked_fill(is_cat[..., None], 0).sum(dim=-2)
+        cat_sum = fourier.masked_fill(~is_cat[..., None], 0).sum(dim=-2)
+        cells = F.linear(num_sum, self.num_project.weight) + F.linear(
+            cat_sum, self.cat_project.weight
+        )
+        cat_count = is_cat.sum(dim=-1, keepdim=True).to(cells.dtype)
+        cells = (
+            cells
+            + (3.0 - cat_count) * self.num_project.bias.to(cells.dtype)
+            + cat_count * self.cat_project.bias.to(cells.dtype)
+        )
         cells = cells + self.missing_project(_group(missing).to(cells.dtype))
         cells[:, :support] += self.cell_label(y_support).to(cells.dtype).unsqueeze(-2)
         return cells
@@ -200,7 +227,7 @@ class NanoKumo(nn.Module):
 
     def _run_icl(self, readouts: Tensor, y_support: Tensor) -> Tensor:
         support = y_support.shape[1]
-        encoded = self.row_norm(readouts).to(readouts.dtype).flatten(-2)
+        encoded = self.row_project(self.row_norm(readouts).to(readouts.dtype).flatten(-2))
         encoded[:, :support] += self.row_label(y_support).to(encoded.dtype)
         for block in self.icl[:-1]:
             encoded = block(encoded, encoded[:, :support])
@@ -209,19 +236,31 @@ class NanoKumo(nn.Module):
         present = F.one_hot(y_support, num_classes=self.num_classes).any(dim=1)
         return self.head(encoded).masked_fill(~present[:, None, :], -torch.inf)
 
-    def forward(self, x: Tensor, y_support: Tensor) -> Tensor:
+    def forward(
+        self, x: Tensor, y_support: Tensor, categorical: Tensor | None = None
+    ) -> Tensor:
         """Map features [B, S+Q, C] and support labels [B, S] to logits [B, Q, K].
 
         `x` must be a floating-point tensor matching the model dtype (or active autocast dtype, such as `bfloat16`).
+        `categorical` is an optional boolean mask of shape [C] or [B, C] marking categorical columns.
         """
         assert x.ndim == 3 and x.is_floating_point(), "Expected floating [B, S+Q, C] features"
         batch, rows, columns = x.shape
+        assert x.device == self.cell_label.weight.device, "Features must be on the same device as the model"
         assert y_support.ndim == 2 and y_support.shape[0] == batch
+        assert y_support.device == x.device, "Support labels must be on the same device as x"
+        assert y_support.dtype == torch.long, "Expected integer support labels of dtype long"
         support = y_support.shape[1]
         assert batch > 0 and columns > 0 and 0 < support < rows
         assert not torch.isinf(x).any(), "Features may contain NaNs but must not contain infinities"
+        if categorical is not None:
+            assert categorical.dtype == torch.bool, "categorical mask must have dtype bool"
+            assert categorical.device == x.device, "categorical mask must be on the same device as x"
+            assert categorical.shape in ((columns,), (batch, columns)), (
+                f"Expected categorical mask of shape ({columns},) or ({batch}, {columns}), got {tuple(categorical.shape)}"
+            )
 
-        cells = self._embed_cells(x, y_support)
+        cells = self._embed_cells(x, y_support, categorical)
         readouts = self._encode_table(cells, support)
         return self._run_icl(readouts, y_support)
 

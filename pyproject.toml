@@ -1,6 +1,6 @@
 [project]
 name = "nanokumo"
-version = "0.1.1"
+version = "0.2.0"
 description = "A small PyTorch implementation of Kumo Tabular for in-context classification"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -8,11 +8,11 @@ dependencies = [
     "numpy>=2.0",
     "pandas>=2.2",
     "scikit-learn>=1.6",
-    "torch>=2.4,<3",
+    "torch>=2.9,<3",
 ]
 
 [project.optional-dependencies]
-train = ["open-tabular-priors>=0.1.1", "tyro>=0.9"]
+train = ["h5py>=3.12", "tyro>=0.9"]
 eval = ["openml>=0.15"]
 
 [build-system]

@@ -1,7 +1,9 @@
 .venv/
 __pycache__/
 dist/
+/banks/
 /paper/
 /runs/
 /scratch/
+*.h5
 *.pt

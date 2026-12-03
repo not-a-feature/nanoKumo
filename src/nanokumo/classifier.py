@@ -33,42 +33,47 @@ def _nullable_to_nan(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def _normalize_categoricals(frame: pd.DataFrame, columns: pd.Index) -> pd.DataFrame:
-    """Turn categories into strings with np.nan where missing, integral floats as ints."""
+    """Use string categories with np.nan for missing values."""
     frame = frame.copy(deep=False)
     for column in columns:
-        # A float query column then matches the integer categories that support had.
-        integral = frame[column].dtype.kind == "f"
         values = frame[column].to_numpy(dtype=object, na_value=np.nan)
         frame[column] = np.array(
             [
-                np.nan if pd.isna(v) else str(int(v)) if integral and v.is_integer() else str(v)
-                for v in values
+                np.nan
+                if pd.isna(value)
+                else str(int(value))
+                if isinstance(value, (float, np.floating)) and value.is_integer()
+                else str(value)
+                for value in values
             ],
             dtype=object,
         )
     return frame
 
 
-def _transform(
-    preprocess: Pipeline, columns: pd.Index, categorical_columns: pd.Index, frame: pd.DataFrame
+def _transform_preprocess(
+    preprocess: Pipeline,
+    columns: pd.Index,
+    categorical_columns: pd.Index,
+    order: np.ndarray,
+    frame: pd.DataFrame,
 ) -> np.ndarray:
-    """Encode and scale rows, clipped to [-100, 100], with NaN for missing categories."""
-    observed = _nullable_to_nan(_normalize_categoricals(frame.loc[:, columns], categorical_columns))
+    observed = _normalize_categoricals(_nullable_to_nan(frame.loc[:, columns]), categorical_columns)
     x = np.clip(np.asarray(preprocess.transform(observed), dtype=np.float64), -100.0, 100.0)
-    # The encoder sends a missing category that support never had to `unknown_value`.
-    missing = observed.loc[:, categorical_columns].isna().to_numpy(bool)  # bool also when empty
-    x[:, : len(categorical_columns)][missing] = np.nan
-    return x
+    return x[:, order]
 
 
-def _fit_preprocess(frame: pd.DataFrame) -> Callable[[pd.DataFrame], np.ndarray]:
-    """Fit the ordinal encoder and the scaler on support rows; return the transform of any rows."""
-    # A column missing throughout support carries no fitted scale.
+def _fit_preprocess(
+    frame: pd.DataFrame,
+) -> tuple[Callable[[pd.DataFrame], np.ndarray], np.ndarray]:
+    """Fit on support rows and return the transform and the categorical column mask."""
+    assert frame.columns.is_unique, "Feature column names must be unique"
     columns = frame.columns[frame.notna().any()]
     assert len(columns) > 0, "No feature is observed in support"
     observed = _nullable_to_nan(frame.loc[:, columns])
     categorical = (observed.dtypes != np.float64).to_numpy()
-    observed = _normalize_categoricals(observed, columns[categorical])
+    categorical_columns = columns[categorical]
+    observed = _normalize_categoricals(observed, categorical_columns)
     encoder = ColumnTransformer(
         [
             (
@@ -76,7 +81,7 @@ def _fit_preprocess(frame: pd.DataFrame) -> Callable[[pd.DataFrame], np.ndarray]
                 OrdinalEncoder(
                     handle_unknown="use_encoded_value",
                     unknown_value=-1,
-                    encoded_missing_value=np.nan,
+                    encoded_missing_value=-1,
                 ),
                 categorical,
             )
@@ -86,7 +91,10 @@ def _fit_preprocess(frame: pd.DataFrame) -> Callable[[pd.DataFrame], np.ndarray]
     preprocess = make_pipeline(encoder, StandardScaler()).fit(observed)
     scaler = preprocess[-1]
     scaler.scale_ = np.where(scaler.var_ > 0, np.sqrt(scaler.var_) + 1e-6, 1.0)
-    return partial(_transform, preprocess, columns, columns[categorical])
+    encoder_order = np.r_[np.flatnonzero(categorical), np.flatnonzero(~categorical)]
+    order = np.argsort(encoder_order)
+    transform = partial(_transform_preprocess, preprocess, columns, categorical_columns, order)
+    return transform, categorical
 
 
 class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
@@ -106,7 +114,6 @@ class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
         # Sets `n_features_in_`, and `feature_names_in_` for string column names.
         validate_data(self, X, skip_check_array=True)
         frame = _as_frame(X)
-        assert frame.columns.is_unique, "Feature column names must be unique"
         targets = np.asarray(y)
         assert targets.ndim == 1 and len(targets) == len(frame), (
             f"Expected 1D target matching {len(frame)} rows, got shape {targets.shape}"
@@ -120,12 +127,14 @@ class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
         assert 2 <= len(classes) <= model.num_classes, (
             f"Checkpoint supports 2 to {model.num_classes} classes, got {len(classes)}"
         )
-        preprocess = _fit_preprocess(frame)
+        preprocess, categorical = _fit_preprocess(frame)
 
         self.model_ = model
         self.classes_ = classes
         self.input_columns_ = frame.columns
+        self._fitted_on_dataframe_ = isinstance(X, pd.DataFrame)
         self.preprocess_ = preprocess
+        self.categorical_mask_ = torch.tensor(categorical, dtype=torch.bool, device=self.device)
         self.x_support_ = torch.as_tensor(
             preprocess(frame), dtype=torch.float32, device=self.device
         )
@@ -142,16 +151,22 @@ class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
         ), "query_batch_size must be a positive integer"
         # Raises on another feature count, or on string column names other than those of fit.
         validate_data(self, X, reset=False, skip_check_array=True)
-        frame = _as_frame(X).set_axis(self.input_columns_, axis="columns")
+        frame = _as_frame(X)
         assert len(frame) > 0, "Expected at least one query row"
+        if isinstance(X, pd.DataFrame) and self._fitted_on_dataframe_:
+            assert frame.columns.equals(self.input_columns_), "Query DataFrame columns must match fit columns"
+        frame = frame.set_axis(self.input_columns_, axis="columns")
         query = torch.as_tensor(
             self.preprocess_(frame), dtype=torch.float32, device=self.x_support_.device
         )
         probabilities = []
         for batch in query.split(self.query_batch_size):
             x = torch.cat((self.x_support_, batch), dim=0)[None]
-            logits = self.model_(x, self.y_support_)[0, :, : len(self.classes_)]
-            probabilities.append(logits.softmax(dim=-1).float().cpu().numpy())
+            logits = self.model_(x, self.y_support_, self.categorical_mask_)[
+                0, :, : len(self.classes_)
+            ]
+            assert torch.isfinite(logits).all(), "Model produced non-finite logits"
+            probabilities.append(logits.float().softmax(dim=-1).cpu().numpy())
         return np.concatenate(probabilities, axis=0)
 
     def predict(self, X):

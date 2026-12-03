@@ -7,7 +7,6 @@ and float16 CUDA autocast.
 """
 
 import argparse
-import hashlib
 import json
 import time
 from pathlib import Path
@@ -23,16 +22,9 @@ from sdm.models.kumo.tabular import KumoTabular
 from sklearn.metrics import accuracy_score, log_loss, roc_auc_score
 
 from nanokumo.classifier import _normalize_categoricals, _nullable_to_nan
+from nanokumo.model import _sha256
 
 CHECKPOINT_REVISION = "bd7fa122b516c7355583873ffcf38f5e79403ebd"
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def _score_probabilities(y_true: np.ndarray, probs: np.ndarray, k: int) -> dict:
@@ -78,9 +70,16 @@ def _eval_kumo_medium(
             for line in jsonl_path.read_text(encoding="utf-8").splitlines()
             if line
         ]
-        if len(rows) == len(manifest["folds"]):
-            print(f"Reusing {jsonl_path}", flush=True)
-            return
+        assert len(rows) == len(manifest["folds"]) and all(
+            row["manifest_sha256"] == manifest_sha
+            and row["revision"] == CHECKPOINT_REVISION
+            and row["num_estimators"] == num_estimators
+            and row["query_batch_size"] == query_batch_size
+            and row["gpu_name"] == gpu_name
+            for row in rows
+        ), f"Stale baseline cache at {jsonl_path}: provenance mismatch"
+        print(f"Reusing {jsonl_path}", flush=True)
+        return
 
     recipe = model.default_recipe()
     recipe.features = sp.Sequential(
@@ -204,6 +203,7 @@ def _eval_kumo_medium(
                 "params": n_params,
                 "revision": CHECKPOINT_REVISION,
                 "num_estimators": num_estimators,
+                "query_batch_size": query_batch_size,
                 "task_id": tid,
                 "dataset": meta["dataset"],
                 "n_classes": k,
@@ -232,10 +232,10 @@ def main() -> None:
 
     arena_dir = args.out / "tabarena_lite"
     manifest_path = arena_dir / "manifest.json"
-    manifest_sha = _sha256_file(manifest_path)
+    manifest_sha = _sha256(manifest_path)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     for entry in manifest["folds"]:
-        assert _sha256_file(arena_dir / entry["file"]) == entry["sha256"], entry["file"]
+        assert _sha256(arena_dir / entry["file"]) == entry["sha256"], entry["file"]
 
     device = torch.device(args.device)
     if device.type == "cuda":
