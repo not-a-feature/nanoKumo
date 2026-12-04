@@ -1,6 +1,8 @@
 """Summarize multi-seed TabArena-Lite runs, throughput, scaling, and invariants."""
 
 import argparse
+from collections import defaultdict
+import csv
 import json
 from pathlib import Path
 
@@ -155,6 +157,37 @@ def _summarize_model(seeds: dict[int, dict], binary_ids: list[int], multi_ids: l
     }
 
 
+def _bootstrap_2d(
+    diff: np.ndarray,
+    candidate: str,
+    reference: str,
+    metric: str,
+    step: int,
+    *,
+    higher_is_better: bool = True,
+) -> dict:
+    n_seeds, n_tasks = diff.shape
+    rng = np.random.default_rng(0)
+    s_idx = rng.integers(n_seeds, size=(2000, n_seeds, 1))
+    t_idx = rng.integers(n_tasks, size=(2000, 1, n_tasks))
+    boot = diff[s_idx, t_idx].mean(axis=(1, 2))
+    task_means = diff.mean(axis=0)
+    signed = task_means if higher_is_better else -task_means
+    return {
+        "candidate": candidate,
+        "reference": reference,
+        "step": step,
+        "metric": metric,
+        "tasks": n_tasks,
+        "seeds": n_seeds,
+        "mean_difference": float(diff.mean()),
+        "bootstrap_95_ci": np.quantile(boot, [0.025, 0.975]).tolist(),
+        "wins": int((signed > 1e-8).sum()),
+        "ties": int((np.abs(signed) <= 1e-8).sum()),
+        "losses": int((signed < -1e-8).sum()),
+    }
+
+
 def _paired_comparison(
     runs: dict[str, dict[int, dict]],
     candidate: str,
@@ -175,25 +208,61 @@ def _paired_comparison(
         ]
         for s in seeds
     ])
-    rng = np.random.default_rng(0)
-    s_idx = rng.integers(len(seeds), size=(2000, len(seeds), 1))
-    t_idx = rng.integers(len(task_ids), size=(2000, 1, len(task_ids)))
-    boot = diff[s_idx, t_idx].mean(axis=(1, 2))
-    task_means = diff.mean(axis=0)
-    signed = task_means if higher_is_better else -task_means
-    return {
-        "candidate": candidate,
-        "reference": reference,
-        "step": step,
-        "metric": metric,
-        "tasks": len(task_ids),
-        "seeds": len(seeds),
-        "mean_difference": float(diff.mean()),
-        "bootstrap_95_ci": np.quantile(boot, [0.025, 0.975]).tolist(),
-        "wins": int((signed > 1e-8).sum()),
-        "ties": int((np.abs(signed) <= 1e-8).sum()),
-        "losses": int((signed < -1e-8).sum()),
-    }
+    return _bootstrap_2d(diff, candidate, reference, metric, step, higher_is_better=higher_is_better)
+
+
+def _tabbench_bio_comparisons(
+    folds_csv: Path,
+    step: int,
+    pairs: list[tuple[str, str]],
+    metrics: tuple[str, ...] = ("f1_macro", "balanced_accuracy", "matthews_corrcoef"),
+) -> dict[str, list[dict]]:
+    grouped: dict[str, dict[int, dict[str, dict[int, dict[str, str]]]]] = defaultdict(
+        lambda: defaultdict(lambda: defaultdict(dict))
+    )
+    with folds_csv.open(newline="", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            if int(row["step"]) != step:
+                continue
+            arch = row["arch"]
+            train_seed = int(row["train_seed"])
+            task = row["key"]
+            fold = int(row["seed"])
+            assert fold not in grouped[arch][train_seed][task], (
+                f"Duplicate TabBench-Bio fold: {arch} seed={train_seed} task={task} fold={fold}"
+            )
+            grouped[arch][train_seed][task][fold] = row
+
+    out: dict[str, list[dict]] = {}
+    for metric in metrics:
+        entries = []
+        for cand, ref in pairs:
+            seeds = sorted(grouped[cand])
+            assert seeds and seeds == sorted(grouped[ref]), (
+                f"TabBench-Bio seed mismatch: {cand} vs {ref}"
+            )
+            tasks = sorted(grouped[cand][seeds[0]])
+            assert tasks, f"No TabBench-Bio tasks for {cand} at step {step}"
+            for arch in (cand, ref):
+                for s in seeds:
+                    assert sorted(grouped[arch][s]) == tasks, (
+                        f"TabBench-Bio task mismatch for {arch} seed {s}"
+                    )
+                    for task in tasks:
+                        assert len(grouped[arch][s][task]) == 5, (
+                            f"Expected 5 folds for {arch} seed {s} task {task}"
+                        )
+            diff = np.array([
+                [
+                    np.mean([float(r[metric]) for r in grouped[cand][s][task].values()])
+                    - np.mean([float(r[metric]) for r in grouped[ref][s][task].values()])
+                    for task in tasks
+                ]
+                for s in seeds
+            ])
+            entries.append(_bootstrap_2d(diff, cand, ref, metric, step, higher_is_better=True))
+        out[metric] = entries
+    return out
 
 
 def main() -> None:
@@ -255,6 +324,10 @@ def main() -> None:
         path = args.data / extra
         if path.exists():
             summary[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+
+    tbb_folds = args.data / "tabbench_bio_folds.csv"
+    if tbb_folds.exists():
+        summary["tabbench_bio_comparisons"] = _tabbench_bio_comparisons(tbb_folds, final_step, pairs)
 
     print(json.dumps(summary, indent=2, allow_nan=False))
 

@@ -5,8 +5,8 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.016588252037763596,
-      "median_ms": 2.573412493802607,
+      "iqr_ms": 0.0018437494873069227,
+      "median_ms": 3.4314740041736513,
       "model": "nanotabpfn",
       "peak_vram_mb": 42.40966796875,
       "query": 128,
@@ -16,8 +16,8 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.01565326238051057,
-      "median_ms": 2.585751935839653,
+      "iqr_ms": 0.005097739631310105,
+      "median_ms": 5.255443000351079,
       "model": "nanotabpfn",
       "peak_vram_mb": 57.0498046875,
       "query": 128,
@@ -27,8 +27,8 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.017400772776454687,
-      "median_ms": 3.134188475087285,
+      "iqr_ms": 0.005637011781800538,
+      "median_ms": 15.244461494148709,
       "model": "nanotabpfn",
       "peak_vram_mb": 103.1337890625,
       "query": 128,
@@ -38,8 +38,8 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.02239231253042817,
-      "median_ms": 6.339316954836249,
+      "iqr_ms": 0.014955490769352764,
+      "median_ms": 33.32950299954973,
       "model": "nanotabpfn",
       "peak_vram_mb": 167.9228515625,
       "query": 128,
@@ -49,8 +49,8 @@
     {
       "axis": "cols",
       "features": 8,
-      "iqr_ms": 0.0211973674595356,
-      "median_ms": 2.5734325172379613,
+      "iqr_ms": 0.009232739103026688,
+      "median_ms": 3.4192300081485882,
       "model": "nanotabpfn",
       "peak_vram_mb": 40.755859375,
       "query": 128,
@@ -60,8 +60,8 @@
     {
       "axis": "cols",
       "features": 32,
-      "iqr_ms": 0.011800206266343594,
-      "median_ms": 2.5852969847619534,
+      "iqr_ms": 0.005205256456974894,
+      "median_ms": 5.02292750752531,
       "model": "nanotabpfn",
       "peak_vram_mb": 57.771484375,
       "query": 128,
@@ -71,8 +71,8 @@
     {
       "axis": "cols",
       "features": 128,
-      "iqr_ms": 0.0054274569265544415,
-      "median_ms": 2.9446390690281987,
+      "iqr_ms": 0.008467017323710024,
+      "median_ms": 12.992810006835498,
       "model": "nanotabpfn",
       "peak_vram_mb": 125.833984375,
       "query": 128,
@@ -82,8 +82,8 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.029105052817612886,
-      "median_ms": 6.529529928229749,
+      "iqr_ms": 0.013404001947492361,
+      "median_ms": 8.734365983400494,
       "model": "nanotabicl",
       "peak_vram_mb": 85.5654296875,
       "query": 128,
@@ -93,8 +93,8 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.022619962692260742,
-      "median_ms": 6.566684460267425,
+      "iqr_ms": 0.016869504179339856,
+      "median_ms": 11.283366999123245,
       "model": "nanotabicl",
       "peak_vram_mb": 123.208984375,
       "query": 128,
@@ -104,8 +104,8 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.022587249986827374,
-      "median_ms": 7.321299519389868,
+      "iqr_ms": 0.014543482393492013,
+      "median_ms": 24.035296999500133,
       "model": "nanotabicl",
       "peak_vram_mb": 272.158203125,
       "query": 128,
@@ -115,8 +115,8 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.037771707866340876,
-      "median_ms": 12.51935912296176,
+      "iqr_ms": 0.02793224120978266,
+      "median_ms": 46.25159699935466,
       "model": "nanotabicl",
       "peak_vram_mb": 696.80712890625,
       "query": 128,
@@ -126,8 +126,8 @@
     {
       "axis": "cols",
       "features": 8,
-      "iqr_ms": 0.03354967338964343,
-      "median_ms": 6.559975096024573,
+      "iqr_ms": 0.014996752724982798,
+      "median_ms": 8.334408499649726,
       "model": "nanotabicl",
       "peak_vram_mb": 77.35546875,
       "query": 128,
@@ -137,8 +137,8 @@
     {
       "axis": "cols",
       "features": 32,
-      "iqr_ms": 0.024297565687447786,
-      "median_ms": 6.516505498439074,
+      "iqr_ms": 0.015270743460860103,
+      "median_ms": 11.646200000541285,
       "model": "nanotabicl",
       "peak_vram_mb": 141.0078125,
       "query": 128,
@@ -148,8 +148,8 @@
     {
       "axis": "cols",
       "features": 128,
-      "iqr_ms": 0.020246603526175022,
-      "median_ms": 8.392002433538437,
+      "iqr_ms": 0.013119250070303679,
+      "median_ms": 26.457281492184848,
       "model": "nanotabicl",
       "peak_vram_mb": 453.52392578125,
       "query": 128,
@@ -159,10 +159,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.03247993299737573,
-      "median_ms": 5.536417127586901,
+      "iqr_ms": 0.01192899071611464,
+      "median_ms": 6.246642995392904,
       "model": "nanokumo-small",
-      "peak_vram_mb": 44.8046875,
+      "peak_vram_mb": 42.36962890625,
       "query": 128,
       "status": "ok",
       "support": 128
@@ -170,10 +170,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.026326568331569433,
-      "median_ms": 5.5770621402189136,
+      "iqr_ms": 0.009055518603418022,
+      "median_ms": 7.849269997677766,
       "model": "nanokumo-small",
-      "peak_vram_mb": 59.1103515625,
+      "peak_vram_mb": 52.98974609375,
       "query": 128,
       "status": "ok",
       "support": 512
@@ -181,10 +181,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.024079286959022284,
-      "median_ms": 5.578856449574232,
+      "iqr_ms": 0.010234260116703808,
+      "median_ms": 14.621748006902635,
       "model": "nanokumo-small",
-      "peak_vram_mb": 117.3330078125,
+      "peak_vram_mb": 99.09521484375,
       "query": 128,
       "status": "ok",
       "support": 2048
@@ -192,10 +192,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.02603576285764575,
-      "median_ms": 5.557871889322996,
+      "iqr_ms": 0.015535479178652167,
+      "median_ms": 23.610237520188093,
       "model": "nanokumo-small",
-      "peak_vram_mb": 193.6298828125,
+      "peak_vram_mb": 154.20458984375,
       "query": 128,
       "status": "ok",
       "support": 4096
@@ -203,10 +203,10 @@
     {
       "axis": "cols",
       "features": 8,
-      "iqr_ms": 0.025832385290414095,
-      "median_ms": 5.557221360504627,
+      "iqr_ms": 0.014339224435389042,
+      "median_ms": 6.346880487399176,
       "model": "nanokumo-small",
-      "peak_vram_mb": 42.4189453125,
+      "peak_vram_mb": 41.56982421875,
       "query": 128,
       "status": "ok",
       "support": 256
@@ -214,10 +214,10 @@
     {
       "axis": "cols",
       "features": 32,
-      "iqr_ms": 0.030717463232576847,
-      "median_ms": 5.566131556406617,
+      "iqr_ms": 0.0072340117185376585,
+      "median_ms": 7.71938449179288,
       "model": "nanokumo-small",
-      "peak_vram_mb": 63.8818359375,
+      "peak_vram_mb": 54.58935546875,
       "query": 128,
       "status": "ok",
       "support": 256
@@ -225,10 +225,10 @@
     {
       "axis": "cols",
       "features": 128,
-      "iqr_ms": 0.033851421903818846,
-      "median_ms": 5.5666170082986355,
+      "iqr_ms": 0.008817754860501736,
+      "median_ms": 14.411890006158501,
       "model": "nanokumo-small",
-      "peak_vram_mb": 149.7333984375,
+      "peak_vram_mb": 106.66943359375,
       "query": 128,
       "status": "ok",
       "support": 256
@@ -236,10 +236,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.027144968044012785,
-      "median_ms": 10.628116899169981,
+      "iqr_ms": 0.005012254405301064,
+      "median_ms": 7.035800008452497,
       "model": "nanokumo-medium",
-      "peak_vram_mb": 51.48974609375,
+      "peak_vram_mb": 47.8974609375,
       "query": 128,
       "status": "ok",
       "support": 128
@@ -247,10 +247,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.036949990317225456,
-      "median_ms": 10.625437018461525,
+      "iqr_ms": 0.00819551496533677,
+      "median_ms": 9.022335492772982,
       "model": "nanokumo-medium",
-      "peak_vram_mb": 68.04541015625,
+      "peak_vram_mb": 62.578125,
       "query": 128,
       "status": "ok",
       "support": 512
@@ -258,10 +258,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.04239933332428336,
-      "median_ms": 10.702616535127163,
+      "iqr_ms": 0.010789241059683263,
+      "median_ms": 17.342680497677065,
       "model": "nanokumo-medium",
-      "peak_vram_mb": 125.83056640625,
+      "peak_vram_mb": 118.134765625,
       "query": 128,
       "status": "ok",
       "support": 2048
@@ -269,10 +269,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.0164223019964993,
-      "median_ms": 12.019452056847513,
+      "iqr_ms": 0.024674242013134062,
+      "median_ms": 28.352334993542172,
       "model": "nanokumo-medium",
-      "peak_vram_mb": 203.93994140625,
+      "peak_vram_mb": 191.087890625,
       "query": 128,
       "status": "ok",
       "support": 4096
@@ -280,10 +280,10 @@
     {
       "axis": "cols",
       "features": 8,
-      "iqr_ms": 0.03304221900179982,
-      "median_ms": 10.626901988871396,
+      "iqr_ms": 0.018496000848244876,
+      "median_ms": 7.091480496455915,
       "model": "nanokumo-medium",
-      "peak_vram_mb": 50.34423828125,
+      "peak_vram_mb": 46.767578125,
       "query": 128,
       "status": "ok",
       "support": 256
@@ -291,10 +291,10 @@
     {
       "axis": "cols",
       "features": 32,
-      "iqr_ms": 0.02897920785471797,
-      "median_ms": 10.701442020945251,
+      "iqr_ms": 0.007541253580711782,
+      "median_ms": 8.892385492799804,
       "model": "nanokumo-medium",
-      "peak_vram_mb": 70.29150390625,
+      "peak_vram_mb": 64.0263671875,
       "query": 128,
       "status": "ok",
       "support": 256
@@ -302,10 +302,10 @@
     {
       "axis": "cols",
       "features": 128,
-      "iqr_ms": 0.03535801079124212,
-      "median_ms": 10.686591384001076,
+      "iqr_ms": 0.008464237907901406,
+      "median_ms": 17.36072298081126,
       "model": "nanokumo-medium",
-      "peak_vram_mb": 156.14306640625,
+      "peak_vram_mb": 132.435546875,
       "query": 128,
       "status": "ok",
       "support": 256
@@ -313,10 +313,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.028900103643536568,
-      "median_ms": 6.582519854418933,
+      "iqr_ms": 0.00786074815550819,
+      "median_ms": 12.7849924901966,
       "model": "nanokumo-large",
-      "peak_vram_mb": 69.10400390625,
+      "peak_vram_mb": 72.35498046875,
       "query": 128,
       "status": "ok",
       "support": 128
@@ -324,10 +324,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.03402301808819175,
-      "median_ms": 6.61402998957783,
+      "iqr_ms": 0.012237243936397135,
+      "median_ms": 17.628946996410377,
       "model": "nanokumo-large",
-      "peak_vram_mb": 90.23779296875,
+      "peak_vram_mb": 95.28564453125,
       "query": 128,
       "status": "ok",
       "support": 512
@@ -335,10 +335,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.03482162719592452,
-      "median_ms": 6.638673949055374,
+      "iqr_ms": 0.019910257833544165,
+      "median_ms": 37.260934492223896,
       "model": "nanokumo-large",
-      "peak_vram_mb": 172.16357421875,
+      "peak_vram_mb": 182.57080078125,
       "query": 128,
       "status": "ok",
       "support": 2048
@@ -346,10 +346,10 @@
     {
       "axis": "rows",
       "features": 16,
-      "iqr_ms": 0.017000245861709118,
-      "median_ms": 7.757316576316953,
+      "iqr_ms": 0.019011225958820432,
+      "median_ms": 63.022534508490935,
       "model": "nanokumo-large",
-      "peak_vram_mb": 281.83544921875,
+      "peak_vram_mb": 299.61767578125,
       "query": 128,
       "status": "ok",
       "support": 4096
@@ -357,10 +357,10 @@
     {
       "axis": "cols",
       "features": 8,
-      "iqr_ms": 0.02338102785870433,
-      "median_ms": 6.611682008951902,
+      "iqr_ms": 0.01268926280317828,
+      "median_ms": 12.767357009579428,
       "model": "nanokumo-large",
-      "peak_vram_mb": 67.31787109375,
+      "peak_vram_mb": 70.47509765625,
       "query": 128,
       "status": "ok",
       "support": 256
@@ -368,10 +368,10 @@
     {
       "axis": "cols",
       "features": 32,
-      "iqr_ms": 0.02894678618758917,
-      "median_ms": 6.617247476242483,
+      "iqr_ms": 0.0054394768085330725,
+      "median_ms": 17.81577299698256,
       "model": "nanokumo-large",
-      "peak_vram_mb": 94.10791015625,
+      "peak_vram_mb": 98.32763671875,
       "query": 128,
       "status": "ok",
       "support": 256
@@ -379,10 +379,10 @@
     {
       "axis": "cols",
       "features": 128,
-      "iqr_ms": 0.012310279998928308,
-      "median_ms": 6.586552481167018,
+      "iqr_ms": 0.014592253137379885,
+      "median_ms": 40.76045849069487,
       "model": "nanokumo-large",
-      "peak_vram_mb": 197.05029296875,
+      "peak_vram_mb": 209.52001953125,
       "query": 128,
       "status": "ok",
       "support": 256

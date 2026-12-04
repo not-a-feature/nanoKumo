@@ -120,11 +120,11 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
         info = summaries[model]
         style = STYLES[model]
         steps = sorted(int(s) for s in info["steps"])
-        times = np.array([info["steps"][str(s)]["elapsed_s_mean"] for s in steps])
+        x_steps = np.array(steps, dtype=float)
         bin_means = np.array([info["steps"][str(s)]["binary_auc_mean"] for s in steps])
         bin_sds = np.array([info["steps"][str(s)]["binary_auc_sd"] for s in steps])
         ax_bin.plot(
-            times,
+            x_steps,
             bin_means,
             color=style["color"],
             linestyle=style["ls"],
@@ -135,7 +135,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
         )
         if np.any(bin_sds > 0):
             ax_bin.fill_between(
-                times,
+                x_steps,
                 bin_means - bin_sds,
                 bin_means + bin_sds,
                 color=style["color"],
@@ -146,7 +146,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
             m_means = np.array([info["steps"][str(s)]["multi_nll_mean"] for s in steps])
             m_sds = np.array([info["steps"][str(s)]["multi_nll_sd"] for s in steps])
             ax_multi.plot(
-                times,
+                x_steps,
                 m_means,
                 color=style["color"],
                 linestyle=style["ls"],
@@ -156,7 +156,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
             )
             if np.any(m_sds > 0):
                 ax_multi.fill_between(
-                    times,
+                    x_steps,
                     m_means - m_sds,
                     m_means + m_sds,
                     color=style["color"],
@@ -197,14 +197,14 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
                 ax_multi.axhline(m_val, color=col, linestyle=ls, linewidth=1.1)
 
     ax_bin.set_title("(a) Binary ROC AUC")
-    ax_bin.set_xlabel("Training time (s)")
+    ax_bin.set_xlabel("Training steps")
     ax_bin.set_ylabel(f"Binary ROC AUC ({len(binary_ids)} tasks)")
     _include_y_range(ax_bin, 0.48, 0.85)
     ax_bin.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_bin.spines[["top", "right"]].set_visible(False)
 
     ax_multi.set_title("(b) Multiclass log loss")
-    ax_multi.set_xlabel("Training time (s)")
+    ax_multi.set_xlabel("Training steps")
     ax_multi.set_ylabel(f"Multiclass log loss ({len(multi_ids)} tasks)")
     _include_y_range(ax_multi, 0.22, 0.92)
     ax_multi.grid(axis="y", color="#e3e6eb", linewidth=0.65)
@@ -212,11 +212,11 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
 
     final_step = str(max(int(s) for s in next(iter(summaries.values()))["steps"]))
     label_offsets = {
-        "nanotabpfn": (6, 0, "left", "center"),
-        "nanokumo-small": (6, 0, "left", "center"),
-        "nanotabicl": (6, 2, "left", "center"),
-        "nanokumo-medium": (6, -3, "left", "center"),
-        "nanokumo-large": (-6, -2, "right", "center"),
+        "nanotabpfn": (6, -2, "left", "center"),
+        "nanokumo-small": (6, 2, "left", "center"),
+        "nanotabicl": (-6, -2, "right", "center"),
+        "nanokumo-medium": (6, 0, "left", "center"),
+        "nanokumo-large": (6, 2, "left", "center"),
     }
     for model, info in summaries.items():
         style = STYLES[model]
@@ -250,14 +250,14 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     ax_size.set_title(f"(c) Final AUC by model size (step {int(final_step):,})")
     ax_size.set_xlabel("Parameters (millions)")
     ax_size.set_ylabel(f"Binary ROC AUC ({len(binary_ids)} tasks)")
-    ax_size.set_xlim(0.0, max(6.4, ax_size.get_xlim()[1]))
-    _include_y_range(ax_size, 0.630, 0.792)
+    ax_size.set_xlim(0.0, max(7.0, ax_size.get_xlim()[1]))
+    _include_y_range(ax_size, 0.630, 0.812)
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
 
     ax_loss.set_title("(d) Training loss")
     ax_loss.set_xlabel("Training steps")
-    ax_loss.set_ylabel("Query cross-entropy")
+    ax_loss.set_ylabel("Test-row cross-entropy")
     ax_loss.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_loss.spines[["top", "right"]].set_visible(False)
 
@@ -300,7 +300,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
         assert model in tbb_steps, f"Missing model {model} in {tbb_path}"
         style = STYLES[model]
         step_keys = sorted(int(s) for s in tbb_steps[model])
-        times = np.array([summaries[model]["steps"][str(s)]["elapsed_s_mean"] for s in step_keys])
+        x_steps = np.array(step_keys, dtype=float)
 
         for ax, metric, add_label in (
             (ax_f1, "f1_macro", True),
@@ -310,7 +310,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
             means = np.array([tbb_steps[model][str(s)][f"{metric}_mean"] for s in step_keys])
             sds = np.array([tbb_steps[model][str(s)][f"{metric}_sd"] for s in step_keys])
             ax.plot(
-                times,
+                x_steps,
                 means,
                 color=style["color"],
                 linestyle=style["ls"],
@@ -320,7 +320,7 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
                 label=_model_label(model, runs) if add_label else None,
             )
             if np.any(sds > 0):
-                ax.fill_between(times, means - sds, means + sds, color=style["color"], alpha=0.14)
+                ax.fill_between(x_steps, means - sds, means + sds, color=style["color"], alpha=0.14)
 
     for base_key, label, col, ls in TBB_BASELINES:
         assert base_key in tbb_baselines, f"Missing TabBench-Bio baseline {base_key}"
@@ -330,14 +330,14 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
         ax_elo.axhline(ref["elo"], color=col, linestyle=ls, linewidth=1.1)
 
     ax_f1.set_title("(a) Macro F1")
-    ax_f1.set_xlabel("Training time (s)")
+    ax_f1.set_xlabel("Training steps")
     ax_f1.set_ylabel(f"Macro F1 ({n_tasks} tasks)")
     _include_y_range(ax_f1, 0.28, 0.78)
     ax_f1.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_f1.spines[["top", "right"]].set_visible(False)
 
     ax_ba.set_title("(b) Balanced accuracy")
-    ax_ba.set_xlabel("Training time (s)")
+    ax_ba.set_xlabel("Training steps")
     ax_ba.set_ylabel(f"Balanced accuracy ({n_tasks} tasks)")
     _include_y_range(ax_ba, 0.38, 0.78)
     ax_ba.grid(axis="y", color="#e3e6eb", linewidth=0.65)
@@ -347,9 +347,9 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     label_offsets = {
         "nanotabpfn": (6, 0, "left", "center"),
         "nanokumo-small": (6, 0, "left", "center"),
-        "nanotabicl": (6, -2, "left", "center"),
-        "nanokumo-medium": (6, 2, "left", "center"),
-        "nanokumo-large": (-6, 2, "right", "center"),
+        "nanotabicl": (-6, -2, "right", "center"),
+        "nanokumo-medium": (6, 0, "left", "center"),
+        "nanokumo-large": (6, 2, "left", "center"),
     }
     for model in MODELS:
         style = STYLES[model]
@@ -383,13 +383,13 @@ def plot_tabbench_bio_curves(tbb_path: Path, loaded: dict, out_dir: Path) -> Non
     ax_size.set_title(f"(c) Final macro F1 by model size (step {int(final_step):,})")
     ax_size.set_xlabel("Parameters (millions)")
     ax_size.set_ylabel(f"Macro F1 ({n_tasks} tasks)")
-    ax_size.set_xlim(0.0, max(6.4, ax_size.get_xlim()[1]))
-    _include_y_range(ax_size, 0.38, 0.66)
+    ax_size.set_xlim(0.0, max(7.0, ax_size.get_xlim()[1]))
+    _include_y_range(ax_size, 0.38, 0.71)
     ax_size.grid(axis="y", color="#e3e6eb", linewidth=0.65)
     ax_size.spines[["top", "right"]].set_visible(False)
 
     ax_elo.set_title(f"(d) Elo rating ({payload['baseline_release']} pool)")
-    ax_elo.set_xlabel("Training time (s)")
+    ax_elo.set_xlabel("Training steps")
     ax_elo.set_ylabel(f"Elo ({n_tasks} tasks)")
     _include_y_range(ax_elo, 480, 1400)
     ax_elo.grid(axis="y", color="#e3e6eb", linewidth=0.65)
@@ -449,8 +449,8 @@ def plot_scaling(scaling_path: Path, out_dir: Path, runs: dict) -> None:
         ax.xaxis.set_minor_formatter(NullFormatter())
         ax.yaxis.set_major_formatter(ScalarFormatter())
         ax.yaxis.set_minor_formatter(NullFormatter())
-        ax.set_yticks([2, 3, 4, 6, 8, 10, 14])
-        _include_y_range(ax, 2.0, 14.0)
+        ax.set_yticks([3, 5, 10, 20, 40, 60])
+        _include_y_range(ax, 2.8, 70.0)
         ax.set_title(title)
         ax.set_xlabel(xlabel)
         ax.grid(True, which="major", color="#e3e6eb", linewidth=0.65)

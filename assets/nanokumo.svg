@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="nanoKumo cube">
+<title>nanoKumo cube</title>
+<g transform="translate(32 27.5)">
+<polygon fill="rgb(89.445496%, 90.232849%, 88.056946%)" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
+<polygon fill="rgb(74.169922%, 75.350952%, 72.088623%)" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>
+<polygon fill="rgb(85.929871%, 86.979675%, 84.078979%)" points="0,5.1 8.7,0 8.7,9 0,14.1"/>
+</g>
+<g transform="translate(22 33.5)">
+<polygon fill="rgb(89.445496%, 90.232849%, 88.056946%)" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
+<polygon fill="rgb(74.169922%, 75.350952%, 72.088623%)" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>
+<polygon fill="rgb(85.929871%, 86.979675%, 84.078979%)" points="0,5.1 8.7,0 8.7,9 0,14.1"/>
+</g>
+<g transform="translate(42 33.5)">
+<polygon fill="rgb(89.445496%, 90.232849%, 88.056946%)" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
+<polygon fill="rgb(74.169922%, 75.350952%, 72.088623%)" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>
+<polygon fill="rgb(85.929871%, 86.979675%, 84.078979%)" points="0,5.1 8.7,0 8.7,9 0,14.1"/>
+</g>
+<g transform="translate(32 39.5)">
+<polygon fill="rgb(89.445496%, 90.232849%, 88.056946%)" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
+<polygon fill="rgb(74.169922%, 75.350952%, 72.088623%)" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>
+<polygon fill="rgb(85.929871%, 86.979675%, 84.078979%)" points="0,5.1 8.7,0 8.7,9 0,14.1"/>
+</g>
+<g transform="translate(32 15.5)">
+<polygon fill="rgb(67.765808%, 83.529663%, 39.99939%)" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
+<polygon fill="rgb(41.645813%, 65.293884%, 0%)" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>
+<polygon fill="rgb(57.019043%, 78.039551%, 19.999695%)" points="0,5.1 8.7,0 8.7,9 0,14.1"/>
+</g>
+<g transform="translate(22 21.5)">
+<polygon fill="rgb(67.765808%, 83.529663%, 39.99939%)" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
+<polygon fill="rgb(41.645813%, 65.293884%, 0%)" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>
+<polygon fill="rgb(57.019043%, 78.039551%, 19.999695%)" points="0,5.1 8.7,0 8.7,9 0,14.1"/>
+</g>
+<g transform="translate(42 21.5)">
+<polygon fill="#BD4A5E" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
+<polygon fill="#771C31" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>
+<polygon fill="#A51E37" points="0,5.1 8.7,0 8.7,9 0,14.1"/>
+</g>
+<g transform="translate(32 27.5)">
+<polygon fill="rgb(67.765808%, 83.529663%, 39.99939%)" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
+<polygon fill="rgb(41.645813%, 65.293884%, 0%)" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>
+<polygon fill="rgb(57.019043%, 78.039551%, 19.999695%)" points="0,5.1 8.7,0 8.7,9 0,14.1"/>
+</g>
+</svg>
