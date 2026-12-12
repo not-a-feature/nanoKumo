@@ -277,11 +277,15 @@ CACHE_DIR = Path.home() / ".nanokumo" / "models"
 CHECKPOINTS = {
     "s": (
         "nanokumo-s.pt",
-        "bb17ab1949d21620b78747b18c342c60e2f02031ce062ba1351efa85be67a6cc",
+        "4d4add73857ce5c71445c26ac2ddacf737215c6362cee7ae828266fef4c8248d",
     ),
     "m": (
         "nanokumo-m.pt",
-        "15f7ed403d0198ce307cbac802e5ca613b020477bbea9a1d96141e2d40a095f5",
+        "2c8a8c14bbd6de6a577ac83d859ab7a2436403b9c34154fadd47bce93049cd2a",
+    ),
+    "l": (
+        "nanokumo-l.pt",
+        "e534dbc4d1d03106df2d019948662bc15f00b8e1180fe3239c0740cabbcc86aa",
     ),
 }
 
@@ -292,7 +296,7 @@ def _sha256(path: Path) -> str:
 
 
 def resolve_checkpoint(model: str | Path, cache_dir: Path = CACHE_DIR) -> Path:
-    """Resolve a local path or named release preset ('s', 'm') with SHA-256 verification."""
+    """Resolve a local path or named release preset ('s', 'm', 'l') with SHA-256 verification."""
     if not (isinstance(model, str) and model in CHECKPOINTS):
         path = Path(model)
         assert path.is_file(), f"Unknown model or missing checkpoint: {model}"

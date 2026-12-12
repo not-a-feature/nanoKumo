@@ -24,7 +24,7 @@ python -m pip install "nanokumo @ git+ssh://git@github.com/not-a-feature/nanoKum
 
 ## Classify a table
 
-Use `NanoKumoClassifier` with a release preset (`"s"` or `"m"`) or a local checkpoint. Fit on labeled support rows, then predict classes or probabilities for query rows.
+Use `NanoKumoClassifier` with a release preset (`"s"`, `"m"`, or `"l"`) or a local checkpoint. Fit on labeled support rows, then predict classes or probabilities for query rows.
 
 ```python
 from nanokumo import NanoKumoClassifier
@@ -63,7 +63,7 @@ Each checkpoint atomically saves model weights, `model_kwargs`, training config,
 
 ## PyTorch interface
 
-Pass a preset name (`"s"` or `"m"`; default `"m"`) or a local checkpoint path to `NanoKumo.from_checkpoint`.
+Pass a preset name (`"s"`, `"m"`, or `"l"`; default `"m"`) or a local checkpoint path to `NanoKumo.from_checkpoint`.
 
 ```python
 import torch

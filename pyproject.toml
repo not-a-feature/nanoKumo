@@ -1,6 +1,6 @@
 [project]
 name = "nanokumo"
-version = "0.2.0"
+version = "0.1.0"
 description = "A small PyTorch implementation of Kumo Tabular for in-context classification"
 readme = "README.md"
 requires-python = ">=3.13"
