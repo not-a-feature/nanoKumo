@@ -959,7 +959,7 @@
       "CAT": {
         "accuracy_mean": 0.7578142912385513,
         "balanced_accuracy_mean": 0.6353034706935669,
-        "elo": 986.0,
+        "elo": 987.0,
         "f1_macro_mean": 0.6334310703214946,
         "matthews_corrcoef_mean": 0.416707990408054,
         "n_datasets": 32,
@@ -968,7 +968,7 @@
       "CAUSILO": {
         "accuracy_mean": 0.7863194525837398,
         "balanced_accuracy_mean": 0.6942976975752038,
-        "elo": 1156.0,
+        "elo": 1158.0,
         "f1_macro_mean": 0.693154893384186,
         "matthews_corrcoef_mean": 0.4940764155307917,
         "n_datasets": 32,
@@ -977,7 +977,7 @@
       "DUMMY": {
         "accuracy_mean": 0.6180330107951421,
         "balanced_accuracy_mean": 0.42787698412698416,
-        "elo": 553.0,
+        "elo": 559.0,
         "f1_macro_mean": 0.3319898773211557,
         "matthews_corrcoef_mean": 0.0,
         "n_datasets": 32,
@@ -986,7 +986,7 @@
       "FTFM": {
         "accuracy_mean": 0.8036415875645697,
         "balanced_accuracy_mean": 0.7278954221655662,
-        "elo": 1273.0,
+        "elo": 1275.0,
         "f1_macro_mean": 0.7279486661089132,
         "matthews_corrcoef_mean": 0.5507692833880673,
         "n_datasets": 32,
@@ -995,7 +995,7 @@
       "GBM": {
         "accuracy_mean": 0.7491499069994059,
         "balanced_accuracy_mean": 0.6275201042409093,
-        "elo": 973.0,
+        "elo": 974.0,
         "f1_macro_mean": 0.6208731027521696,
         "matthews_corrcoef_mean": 0.3827122018818579,
         "n_datasets": 32,
@@ -1004,7 +1004,7 @@
       "GENEICL": {
         "accuracy_mean": 0.7537918754369137,
         "balanced_accuracy_mean": 0.7029054791840958,
-        "elo": 1107.0,
+        "elo": 1109.0,
         "f1_macro_mean": 0.6790303322323773,
         "matthews_corrcoef_mean": 0.4891597277648014,
         "n_datasets": 31,
@@ -1013,7 +1013,7 @@
       "KNN": {
         "accuracy_mean": 0.7401401945471155,
         "balanced_accuracy_mean": 0.6241733441311741,
-        "elo": 920.0,
+        "elo": 922.0,
         "f1_macro_mean": 0.6121356583684074,
         "matthews_corrcoef_mean": 0.377129167767896,
         "n_datasets": 32,
@@ -1022,7 +1022,7 @@
       "KUMO-TABULAR-LARGE": {
         "accuracy_mean": 0.8125196426634984,
         "balanced_accuracy_mean": 0.7356443236018081,
-        "elo": 1324.0,
+        "elo": 1327.0,
         "f1_macro_mean": 0.7351101369349589,
         "matthews_corrcoef_mean": 0.5674441570179091,
         "n_datasets": 32,
@@ -1031,7 +1031,7 @@
       "KUMO-TABULAR-MEDIUM": {
         "accuracy_mean": 0.8101029432060057,
         "balanced_accuracy_mean": 0.7373503096661049,
-        "elo": 1328.0,
+        "elo": 1331.0,
         "f1_macro_mean": 0.7375353878154904,
         "matthews_corrcoef_mean": 0.5652949418432089,
         "n_datasets": 32,
@@ -1040,7 +1040,7 @@
       "LATTICE": {
         "accuracy_mean": 0.8030346761617491,
         "balanced_accuracy_mean": 0.7281300040452265,
-        "elo": 1297.0,
+        "elo": 1300.0,
         "f1_macro_mean": 0.7302402940142396,
         "matthews_corrcoef_mean": 0.5531674962303403,
         "n_datasets": 32,
@@ -1049,7 +1049,7 @@
       "LIGHTPFN": {
         "accuracy_mean": 0.8003309439733155,
         "balanced_accuracy_mean": 0.7082608017732157,
-        "elo": 1213.0,
+        "elo": 1216.0,
         "f1_macro_mean": 0.7086208482835733,
         "matthews_corrcoef_mean": 0.5225159110675979,
         "n_datasets": 31,
@@ -1058,7 +1058,7 @@
       "LIMIX-2": {
         "accuracy_mean": 0.7449994051203248,
         "balanced_accuracy_mean": 0.6997953201904991,
-        "elo": 1197.0,
+        "elo": 1201.0,
         "f1_macro_mean": 0.6792967761100837,
         "matthews_corrcoef_mean": 0.4786599570210004,
         "n_datasets": 32,
@@ -1067,7 +1067,7 @@
       "LR": {
         "accuracy_mean": 0.7912484337753627,
         "balanced_accuracy_mean": 0.6951652956713938,
-        "elo": 1167.0,
+        "elo": 1169.0,
         "f1_macro_mean": 0.7008274590438082,
         "matthews_corrcoef_mean": 0.5145074409559798,
         "n_datasets": 32,
@@ -1076,7 +1076,7 @@
       "LR-TUNED": {
         "accuracy_mean": 0.7837824848073375,
         "balanced_accuracy_mean": 0.6808467673870517,
-        "elo": 1130.0,
+        "elo": 1133.0,
         "f1_macro_mean": 0.677948255330414,
         "matthews_corrcoef_mean": 0.4770192572573212,
         "n_datasets": 32,
@@ -1085,7 +1085,7 @@
       "MITRA": {
         "accuracy_mean": 0.7794296259508893,
         "balanced_accuracy_mean": 0.6789265498225601,
-        "elo": 1121.0,
+        "elo": 1126.0,
         "f1_macro_mean": 0.6692282336163566,
         "matthews_corrcoef_mean": 0.48776506339055037,
         "n_datasets": 32,
@@ -1094,7 +1094,7 @@
       "NN_TORCH": {
         "accuracy_mean": 0.775560738727027,
         "balanced_accuracy_mean": 0.6777275727251953,
-        "elo": 1097.0,
+        "elo": 1099.0,
         "f1_macro_mean": 0.6686042292082461,
         "matthews_corrcoef_mean": 0.4683453762826585,
         "n_datasets": 32,
@@ -1103,7 +1103,7 @@
       "NN_TORCH-TUNED": {
         "accuracy_mean": 0.768556285110767,
         "balanced_accuracy_mean": 0.6746730393776501,
-        "elo": 1095.0,
+        "elo": 1098.0,
         "f1_macro_mean": 0.6673602556604412,
         "matthews_corrcoef_mean": 0.4575384923336168,
         "n_datasets": 32,
@@ -1112,7 +1112,7 @@
       "REALMLP": {
         "accuracy_mean": 0.7695237148948241,
         "balanced_accuracy_mean": 0.6871515721290963,
-        "elo": 1090.0,
+        "elo": 1092.0,
         "f1_macro_mean": 0.6791285790887297,
         "matthews_corrcoef_mean": 0.491885728919487,
         "n_datasets": 32,
@@ -1121,7 +1121,7 @@
       "REALTABPFN-V2": {
         "accuracy_mean": 0.7713954974195392,
         "balanced_accuracy_mean": 0.6830142976511013,
-        "elo": 1135.0,
+        "elo": 1137.0,
         "f1_macro_mean": 0.6807972100666316,
         "matthews_corrcoef_mean": 0.4936034890212643,
         "n_datasets": 32,
@@ -1130,7 +1130,7 @@
       "REALTABPFN-V2.5": {
         "accuracy_mean": 0.7785560563123963,
         "balanced_accuracy_mean": 0.6937175212603598,
-        "elo": 1190.0,
+        "elo": 1192.0,
         "f1_macro_mean": 0.6940471973826547,
         "matthews_corrcoef_mean": 0.51086816379758,
         "n_datasets": 32,
@@ -1148,7 +1148,7 @@
       "RF-TUNED": {
         "accuracy_mean": 0.7702636527289006,
         "balanced_accuracy_mean": 0.6404017671080983,
-        "elo": 999.0,
+        "elo": 1000.0,
         "f1_macro_mean": 0.637089247560334,
         "matthews_corrcoef_mean": 0.42040283503113635,
         "n_datasets": 32,
@@ -1157,7 +1157,7 @@
       "SELDON": {
         "accuracy_mean": 0.8060158549835746,
         "balanced_accuracy_mean": 0.7356530466082102,
-        "elo": 1315.0,
+        "elo": 1318.0,
         "f1_macro_mean": 0.7369839211259354,
         "matthews_corrcoef_mean": 0.5586210993657885,
         "n_datasets": 32,
@@ -1166,7 +1166,7 @@
       "SELDON-MINI": {
         "accuracy_mean": 0.8053514959110836,
         "balanced_accuracy_mean": 0.7344492913088541,
-        "elo": 1306.0,
+        "elo": 1309.0,
         "f1_macro_mean": 0.7363279762966857,
         "matthews_corrcoef_mean": 0.5582067251247714,
         "n_datasets": 32,
@@ -1175,7 +1175,7 @@
       "TABDPT": {
         "accuracy_mean": 0.7865929959855633,
         "balanced_accuracy_mean": 0.7047268009142418,
-        "elo": 1174.0,
+        "elo": 1175.0,
         "f1_macro_mean": 0.7005889917679012,
         "matthews_corrcoef_mean": 0.5240450542902827,
         "n_datasets": 32,
@@ -1184,7 +1184,7 @@
       "TABFM": {
         "accuracy_mean": 0.7803576081113732,
         "balanced_accuracy_mean": 0.6767171449403723,
-        "elo": 1166.0,
+        "elo": 1169.0,
         "f1_macro_mean": 0.6805892133155615,
         "matthews_corrcoef_mean": 0.49129857495377416,
         "n_datasets": 32,
@@ -1193,7 +1193,7 @@
       "TABICL": {
         "accuracy_mean": 0.6344493009807365,
         "balanced_accuracy_mean": 0.4750058912941062,
-        "elo": 842.0,
+        "elo": 849.0,
         "f1_macro_mean": 0.40699168761119103,
         "matthews_corrcoef_mean": 0.10345112565068051,
         "n_datasets": 32,
@@ -1202,7 +1202,7 @@
       "TABM": {
         "accuracy_mean": 0.7769753367241803,
         "balanced_accuracy_mean": 0.6724695336365458,
-        "elo": 1070.0,
+        "elo": 1072.0,
         "f1_macro_mean": 0.668908859016419,
         "matthews_corrcoef_mean": 0.4614001773886969,
         "n_datasets": 32,
@@ -1211,7 +1211,7 @@
       "TABOMICS": {
         "accuracy_mean": 0.8042753014033827,
         "balanced_accuracy_mean": 0.7141687016779589,
-        "elo": 1198.0,
+        "elo": 1202.0,
         "f1_macro_mean": 0.7054099996420853,
         "matthews_corrcoef_mean": 0.5213056943037443,
         "n_datasets": 31,
@@ -1220,7 +1220,7 @@
       "TABOMICS-8E": {
         "accuracy_mean": 0.8061938676704137,
         "balanced_accuracy_mean": 0.7183556375049783,
-        "elo": 1233.0,
+        "elo": 1237.0,
         "f1_macro_mean": 0.7113956775654953,
         "matthews_corrcoef_mean": 0.5262388003661913,
         "n_datasets": 31,
@@ -1229,7 +1229,7 @@
       "TABPFN-V3": {
         "accuracy_mean": 0.7817515072709131,
         "balanced_accuracy_mean": 0.6822821414593643,
-        "elo": 1136.0,
+        "elo": 1138.0,
         "f1_macro_mean": 0.6764620782888571,
         "matthews_corrcoef_mean": 0.5047379640987002,
         "n_datasets": 32,
@@ -1238,7 +1238,7 @@
       "TABPFN-V3.5": {
         "accuracy_mean": 0.8063070559067484,
         "balanced_accuracy_mean": 0.7152378631023371,
-        "elo": 1228.0,
+        "elo": 1231.0,
         "f1_macro_mean": 0.715507909289685,
         "matthews_corrcoef_mean": 0.5442787243965441,
         "n_datasets": 32,
@@ -1247,7 +1247,7 @@
       "TABPFN-WIDE": {
         "accuracy_mean": 0.7603900904887423,
         "balanced_accuracy_mean": 0.6721352019172009,
-        "elo": 1074.0,
+        "elo": 1077.0,
         "f1_macro_mean": 0.6501110870927931,
         "matthews_corrcoef_mean": 0.46442675166686126,
         "n_datasets": 32,
@@ -1256,7 +1256,7 @@
       "TABPFN-WIDE-5K-NE3": {
         "accuracy_mean": 0.7744060020497515,
         "balanced_accuracy_mean": 0.6732192603356881,
-        "elo": 1096.0,
+        "elo": 1099.0,
         "f1_macro_mean": 0.6587294160683708,
         "matthews_corrcoef_mean": 0.4774316684993014,
         "n_datasets": 32,
@@ -1265,7 +1265,7 @@
       "XGB": {
         "accuracy_mean": 0.7451511853428571,
         "balanced_accuracy_mean": 0.6153978491773958,
-        "elo": 938.0,
+        "elo": 940.0,
         "f1_macro_mean": 0.6102092466880158,
         "matthews_corrcoef_mean": 0.3657863756805019,
         "n_datasets": 32,
@@ -1274,7 +1274,7 @@
       "XGB-TUNED": {
         "accuracy_mean": 0.7523202866607965,
         "balanced_accuracy_mean": 0.6149737860809814,
-        "elo": 943.0,
+        "elo": 945.0,
         "f1_macro_mean": 0.6076533902716379,
         "matthews_corrcoef_mean": 0.3612325839698828,
         "n_datasets": 32,
@@ -1292,7 +1292,7 @@
       "XT-TUNED": {
         "accuracy_mean": 0.7750763934722098,
         "balanced_accuracy_mean": 0.6548466213414874,
-        "elo": 1045.0,
+        "elo": 1046.0,
         "f1_macro_mean": 0.6530281439315623,
         "matthews_corrcoef_mean": 0.4353387398577397,
         "n_datasets": 32,

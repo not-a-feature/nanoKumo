@@ -60,7 +60,22 @@ done
 "$PYTHON" "$SCRIPTS/eval_tbb.py" export \
     --run-dir "$OUT" --data "$DATA" --steps $STEPS --seeds 0 1 2
 
-# 6. Export TabArena-Lite results, print summary statistics, and render all figures
+# 6. Held-out cross-prior validation loss across both prior families (seed 2026, 64 batches = 2,048 episodes)
+"$PYTHON" "$SCRIPTS/prepare_published_priors.py" \
+    --source nanotabicl --out "$OUT/banks/nanotabicl-val" --upstream "$UPSTREAM" \
+    --seed 2026 --steps 64 --batch-size 32 --workers 8
+"$SDM_PYTHON" "$SCRIPTS/prepare_published_priors.py" \
+    --source kumo-stage1 --out "$OUT/banks/kumo-stage1-val" --upstream "$UPSTREAM" \
+    --seed 2026 --steps 64 --batch-size 32 --workers 8
+"$PYTHON" "$SCRIPTS/eval_cross_prior.py" \
+    --run-dir "$OUT" \
+    --kumo-bank "$OUT/banks/kumo-stage1-val/training.h5" \
+    --icl-bank "$OUT/banks/nanotabicl-val/training.h5" \
+    --pfn-file "$PFN_FILE" --icl-file "$ICL_FILE" \
+    --steps $STEPS --seeds 0 1 2 --microbatch-size 8 --device "$DEVICE" \
+    --out "$DATA/cross_prior_loss.json"
+
+# 7. Export TabArena-Lite results, print summary statistics, and render all figures
 "$PYTHON" "$SCRIPTS/benchmark.py" export --out "$OUT" --data "$DATA"
 "$PYTHON" "$SCRIPTS/analyze.py" --data "$DATA"
 "$PYTHON" "$SCRIPTS/plot.py" --data "$DATA" --out "$ROOT/evaluation/figures"

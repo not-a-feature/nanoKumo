@@ -616,6 +616,96 @@ def plot_per_dataset(loaded: dict, out_dir: Path) -> None:
     )
 
 
+def plot_cross_prior_loss(cross_prior_path: Path, loaded: dict, out_dir: Path) -> None:
+    payload = json.loads(cross_prior_path.read_text(encoding="utf-8"))
+    runs = loaded["runs"]
+    models_data = payload["models"]
+    banks = payload["banks"]
+    steps = [int(s) for s in payload["steps"]]
+    x_steps = np.array(steps, dtype=float)
+
+    figure = plt.figure(figsize=(TEXT_WIDTH_IN, 2.85), layout="none")
+    gs = figure.add_gridspec(
+        1, 2, left=0.085, right=0.985, top=0.89, bottom=0.28, wspace=0.20
+    )
+    panels = (
+        (
+            figure.add_subplot(gs[0, 0]),
+            "kumo-stage1",
+            "(a) Held-out kumo-stage1 prior",
+        ),
+        (
+            figure.add_subplot(gs[0, 1]),
+            "nanotabicl",
+            "(b) Held-out nanoTabICL prior",
+        ),
+    )
+
+    y_min, y_max = float("inf"), float("-inf")
+    for ax, prior_name, title in panels:
+        for model in MODELS:
+            style = STYLES[model]
+            m_steps = models_data[model]["steps"]
+            means = np.array([m_steps[str(s)][prior_name]["mean"] for s in steps], dtype=float)
+            sds = np.array([m_steps[str(s)][prior_name]["sd"] for s in steps], dtype=float)
+            in_prior = models_data[model]["train_prior"] == prior_name
+            ax.plot(
+                x_steps,
+                means,
+                color=style["color"],
+                linestyle=style["ls"],
+                marker=style["marker"],
+                markersize=3.8,
+                linewidth=1.5 if in_prior else 1.25,
+                alpha=1.0 if in_prior else 0.85,
+                label=_model_label(model, runs),
+            )
+            if np.any(sds > 0):
+                ax.fill_between(
+                    x_steps,
+                    means - sds,
+                    means + sds,
+                    color=style["color"],
+                    alpha=0.14 if in_prior else 0.10,
+                )
+            y_min = min(y_min, float((means - sds).min()))
+            y_max = max(y_max, float((means + sds).max()))
+
+        dummy_ce = float(banks[prior_name]["dummy_cross_entropy"])
+        ax.axhline(
+            dummy_ce,
+            color="#94a3b8",
+            linestyle=(0, (1, 2.2)),
+            linewidth=1.1,
+            label="Support class prior",
+        )
+        y_max = max(y_max, dummy_ce)
+
+        ax.set_title(title)
+        ax.set_xlabel("Training steps")
+        ax.grid(axis="y", color="#e3e6eb", linewidth=0.65)
+        ax.spines[["top", "right"]].set_visible(False)
+
+    pad = 0.06 * (y_max - y_min)
+    for ax, _, _ in panels:
+        ax.set_ylim(max(0.0, y_min - pad), y_max + pad)
+    panels[0][0].set_ylabel("Held-out query cross-entropy")
+
+    handles, labels = panels[0][0].get_legend_handles_labels()
+    figure.legend(
+        handles,
+        labels,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.015),
+        ncol=3,
+        frameon=False,
+        columnspacing=1.2,
+        handlelength=2.2,
+    )
+    _save_pdf(figure, out_dir, "fig-cross-prior-loss")
+    plt.close(figure)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DATA)
@@ -633,6 +723,9 @@ def main() -> None:
     tbb_path = args.data / "tabbench_bio.json"
     assert tbb_path.is_file(), f"Missing TabBench-Bio data: {tbb_path}"
     plot_tabbench_bio_curves(tbb_path, loaded, args.out)
+    cross_prior_path = args.data / "cross_prior_loss.json"
+    assert cross_prior_path.is_file(), f"Missing cross-prior loss data: {cross_prior_path}"
+    plot_cross_prior_loss(cross_prior_path, loaded, args.out)
 
 
 if __name__ == "__main__":

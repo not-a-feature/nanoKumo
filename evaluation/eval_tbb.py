@@ -13,6 +13,7 @@ import pandas as pd
 from sklearn.base import BaseEstimator, ClassifierMixin
 from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_is_fitted
+from tabbench_bio import Leaderboard
 import torch
 
 from nanokumo.classifier import NanoKumoClassifier, _as_frame, _fit_preprocess
@@ -406,10 +407,12 @@ def cmd_export(args: argparse.Namespace) -> None:
                 if not baselines:
                     release_tag = cur_tag
                     baseline_sha = cur_sha
-                    ref_models = sorted(set(clf_df["model"]) - {run_name})
-                    elo_map = dict(zip(lb_df["model_id"], lb_df["Elo"], strict=True))
+                    base_clf = clf_df.loc[clf_df["model"] != run_name].copy()
+                    base_lb = Leaderboard(pd.DataFrame(), base_clf).rank("classification")
+                    ref_models = sorted(set(base_clf["model"]))
+                    elo_map = dict(zip(base_lb["model_id"], base_lb["Elo"], strict=True))
                     for ref in ref_models:
-                        rsub = clf_df.loc[clf_df["model"] == ref]
+                        rsub = base_clf.loc[base_clf["model"] == ref]
                         rds = rsub.groupby("key")[list(METRICS)].mean()
                         assert set(rds.index) <= set(sub["key"])
                         b_entry = {f"{m}_mean": float(rds[m].mean()) for m in METRICS}
