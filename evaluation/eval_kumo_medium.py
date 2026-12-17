@@ -252,9 +252,14 @@ def main() -> None:
         filename="medium/classifier.pt",
         revision=CHECKPOINT_REVISION,
     )
-    model.models[Task.classification].load_state_dict(
-        torch.load(checkpoint, map_location=device, weights_only=True), assign=True
-    )
+    clf = model.models[Task.classification]
+    state = torch.load(checkpoint, map_location=device, weights_only=True)
+    if not any(".sdpa.query_scaling." in k for k in clf.state_dict()):
+        state = {
+            k.replace(".sdpa.query_scaling.", ".query_scaling."): v
+            for k, v in state.items()
+        }
+    clf.load_state_dict(state, assign=True)
     model = model.eval()
     n_params = sum(p.numel() for p in model.models[Task.classification].parameters())
     print(
