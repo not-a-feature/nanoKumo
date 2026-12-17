@@ -1,7 +1,5 @@
 <p align="center">
-  <picture>
-    <img src="assets/nanokumo.svg" alt="nanoKumo cube logo" width="125">
-  </picture>
+  <img src="https://raw.githubusercontent.com/not-a-feature/nanoKumo/main/assets/nanokumo.svg" alt="nanoKumo cube logo" width="125">
 </p>
 
 <h1 align="center">nanoKumo</h1>
@@ -10,16 +8,16 @@ A small PyTorch implementation of NVIDIA Kumo Tabular for in-context classificat
 
 ## Installation
 
-nanoKumo requires Python 3.13 or later and PyTorch `>=2.9,<3`. Install from PyPI.
+nanoKumo requires Python 3.11 or later and PyTorch `>=2.4,<3` (training requires PyTorch `>=2.9,<3`). Install from PyPI:
 
 ```bash
-pip install nanoKumo
+pip install nanokumo
 ```
 
-To install directly from GitHub, run the following command.
+To install directly from GitHub, run the following command:
 
 ```sh
-python -m pip install "nanokumo @ git+ssh://git@github.com/not-a-feature/nanoKumo.git"
+python -m pip install "nanokumo @ git+https://github.com/not-a-feature/nanoKumo.git"
 ```
 
 ## Classify a table
@@ -37,7 +35,7 @@ predictions = model.predict(X_test)
 
 ## Train
 
-Install the training dependencies, prepare an HDF5 training bank with [`evaluation/prepare_published_priors.py`](evaluation/prepare_published_priors.py), and run [`train/train.py`](train/train.py):
+Install the training dependencies, prepare an HDF5 training bank with [`evaluation/prepare_published_priors.py`](https://github.com/not-a-feature/nanoKumo/blob/main/evaluation/prepare_published_priors.py), and run [`train/train.py`](https://github.com/not-a-feature/nanoKumo/blob/main/train/train.py):
 
 ```sh
 python -m pip install ".[train]"
@@ -45,7 +43,7 @@ python evaluation/prepare_published_priors.py --source kumo-stage1 --out banks/k
 python train/train.py --bank banks/kumo-stage1/training.h5 --steps 100 --warmup 20 --output nanokumo.pt
 ```
 
-[`evaluation/prepare_published_priors.py`](evaluation/prepare_published_priors.py) builds deterministic HDF5 banks (`1,024` rows, `2–100` mixed numeric/categorical features, `0.3–0.9` support fraction, `2–10` classes) from:
+[`evaluation/prepare_published_priors.py`](https://github.com/not-a-feature/nanoKumo/blob/main/evaluation/prepare_published_priors.py) builds deterministic HDF5 banks (`1,024` rows, `2–100` mixed numeric/categorical features, `0.3–0.9` support fraction, `2–10` classes) from:
 
 - `kumo-stage1` (used for all three nanoKumo sizes): `train/kumo/tabular/prior.py` and `train/kumo/tabular/loader.py` from [`NVIDIA/structured-data-models`](https://github.com/NVIDIA/structured-data-models) (placed under `<upstream>/kumo/prior.py` and `<upstream>/kumo/loader.py`; requires `sdm` installed in the bank-generation Python environment).
 - `nanotabicl` (used for both nanoTabPFN and nanoTabICL): `prior.py` from [`soda-inria/nanotabicl`](https://github.com/soda-inria/nanotabicl) (placed at `<upstream>/nanotabicl-prior.py`).
@@ -87,11 +85,11 @@ nanoKumo embeds groups of cells with learned sine and cosine features and adds s
 
 ## Evaluation
 
-Run a checkpoint or release preset on TabArena-Lite v0.1 with [`evaluation/evaluate.py`](evaluation/evaluate.py). The runner reports ROC AUC for binary tasks and log loss for multiclass tasks.
+Run a checkpoint or release preset on TabArena-Lite v0.1 with [`evaluation/evaluate.py`](https://github.com/not-a-feature/nanoKumo/blob/main/evaluation/evaluate.py). The runner reports ROC AUC for binary tasks and log loss for multiclass tasks.
 
 ```sh
 python -m pip install ".[eval]"
 python evaluation/evaluate.py --checkpoint m --output tabarena-lite.jsonl
 ```
 
-For the full benchmark, including TabBench-Bio and scaling experiments, use [`evaluation/run_all.sh`](evaluation/run_all.sh). Install `.[train,eval]`, `tabbench-bio`, and `matplotlib` in `PYTHON`, and `sdm` and `.[train]` in `SDM_PYTHON`.
+For the full benchmark, including TabBench-Bio and scaling experiments, use [`evaluation/run_all.sh`](https://github.com/not-a-feature/nanoKumo/blob/main/evaluation/run_all.sh). Install `.[train,eval]`, `tabbench-bio`, and `matplotlib` in `PYTHON`, and `sdm` and `.[train]` in `SDM_PYTHON`.
