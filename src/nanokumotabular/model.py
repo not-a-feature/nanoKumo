@@ -96,8 +96,8 @@ class AttentionBlock(nn.Module):
         return query + self.ff(query)
 
 
-class NanoKumo(nn.Module):
-    """Kumo-style classifier on dense batches of tables."""
+class NanoKumoTabular(nn.Module):
+    """Kumo Tabular-style classifier on dense batches of tables."""
 
     @classmethod
     def from_checkpoint(cls, model: str | Path = "m", device: str | torch.device = "cpu") -> Self:
@@ -270,21 +270,21 @@ class NanoKumo(nn.Module):
 
 CHECKPOINT_RELEASE = "v0.1.0"
 CHECKPOINT_URL = (
-    "https://github.com/not-a-feature/nanoKumo/releases/download/"
+    "https://github.com/not-a-feature/nanoKumoTabular/releases/download/"
     f"{CHECKPOINT_RELEASE}/{{filename}}"
 )
-CACHE_DIR = Path.home() / ".nanokumo" / "models"
+CACHE_DIR = Path.home() / ".nanokumotabular" / "models"
 CHECKPOINTS = {
     "s": (
-        "nanokumo-s.pt",
+        "nanokumotabular-s.pt",
         "4d4add73857ce5c71445c26ac2ddacf737215c6362cee7ae828266fef4c8248d",
     ),
     "m": (
-        "nanokumo-m.pt",
+        "nanokumotabular-m.pt",
         "2c8a8c14bbd6de6a577ac83d859ab7a2436403b9c34154fadd47bce93049cd2a",
     ),
     "l": (
-        "nanokumo-l.pt",
+        "nanokumotabular-l.pt",
         "e534dbc4d1d03106df2d019948662bc15f00b8e1180fe3239c0740cabbcc86aa",
     ),
 }

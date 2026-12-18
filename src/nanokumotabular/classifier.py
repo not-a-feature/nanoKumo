@@ -13,7 +13,7 @@ from sklearn.preprocessing import OrdinalEncoder, StandardScaler
 from sklearn.utils.multiclass import type_of_target
 from sklearn.utils.validation import check_is_fitted, validate_data
 
-from .model import NanoKumo
+from .model import NanoKumoTabular
 
 
 def _as_frame(X) -> pd.DataFrame:
@@ -97,8 +97,8 @@ def _fit_preprocess(
     return transform, categorical
 
 
-class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
-    """Scikit-learn classifier backed by a nanoKumo checkpoint or release preset."""
+class NanoKumoTabularClassifier(ClassifierMixin, BaseEstimator):
+    """Scikit-learn classifier backed by a nanoKumoTabular checkpoint or release preset."""
 
     def __init__(
         self,
@@ -122,7 +122,7 @@ class NanoKumoClassifier(ClassifierMixin, BaseEstimator):
         assert type_of_target(targets) in ("binary", "multiclass"), (
             "Targets must be binary or multiclass classification labels"
         )
-        model = NanoKumo.from_checkpoint(self.model, device=self.device)
+        model = NanoKumoTabular.from_checkpoint(self.model, device=self.device)
         classes, labels = np.unique(targets, return_inverse=True)
         assert 2 <= len(classes) <= model.num_classes, (
             f"Checkpoint supports 2 to {model.num_classes} classes, got {len(classes)}"

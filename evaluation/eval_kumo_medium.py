@@ -21,8 +21,8 @@ from sdm import Stype, TableTensor, Task
 from sdm.models.kumo.tabular import KumoTabular
 from sklearn.metrics import accuracy_score, log_loss, roc_auc_score
 
-from nanokumo.classifier import _normalize_categoricals, _nullable_to_nan
-from nanokumo.model import _sha256
+from nanokumotabular.classifier import _normalize_categoricals, _nullable_to_nan
+from nanokumotabular.model import _sha256
 
 CHECKPOINT_REVISION = "bd7fa122b516c7355583873ffcf38f5e79403ebd"
 

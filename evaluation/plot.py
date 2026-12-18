@@ -14,10 +14,10 @@ TEXT_WIDTH_IN = 6.69
 
 STYLES = {
     "nanotabpfn": {"label": "nanoTabPFN", "color": "#b56810", "marker": "s", "ls": "--"},
-    "nanokumo-small": {"label": "nanoKumo-S", "color": "#176184", "marker": "o", "ls": "-"},
+    "nanokumo-small": {"label": "nanoKT-S", "color": "#176184", "marker": "o", "ls": "-"},
     "nanotabicl": {"label": "nanoTabICL", "color": "#822453", "marker": "D", "ls": "-."},
-    "nanokumo-medium": {"label": "nanoKumo-M", "color": "#0e8a6d", "marker": "^", "ls": "-"},
-    "nanokumo-large": {"label": "nanoKumo-L", "color": "#2b4c7e", "marker": "v", "ls": "-"},
+    "nanokumo-medium": {"label": "nanoKT-M", "color": "#0e8a6d", "marker": "^", "ls": "-"},
+    "nanokumo-large": {"label": "nanoKT-L", "color": "#2b4c7e", "marker": "v", "ls": "-"},
 }
 
 BASELINES = (
@@ -213,7 +213,7 @@ def plot_learning_curves(loaded: dict, out_dir: Path) -> None:
     final_step = str(max(int(s) for s in next(iter(summaries.values()))["steps"]))
     label_offsets = {
         "nanotabpfn": (6, -2, "left", "center"),
-        "nanokumo-small": (6, 2, "left", "center"),
+        "nanokumo-small": (0, 8, "center", "bottom"),
         "nanotabicl": (-6, -2, "right", "center"),
         "nanokumo-medium": (6, 0, "left", "center"),
         "nanokumo-large": (6, 2, "left", "center"),

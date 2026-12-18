@@ -1,4 +1,4 @@
-"""Evaluate nanoKumo, nanoTabPFN, and nanoTabICL checkpoints on TabBench-Bio (cap_2000_n100)."""
+"""Evaluate nanoKumoTabular, nanoTabPFN, and nanoTabICL checkpoints on TabBench-Bio (cap_2000_n100)."""
 
 import argparse
 import json
@@ -16,8 +16,8 @@ from sklearn.utils.validation import check_is_fitted
 from tabbench_bio import Leaderboard
 import torch
 
-from nanokumo.classifier import NanoKumoClassifier, _as_frame, _fit_preprocess
-from nanokumo.model import _sha256, resolve_checkpoint
+from nanokumotabular.classifier import NanoKumoTabularClassifier, _as_frame, _fit_preprocess
+from nanokumotabular.model import _sha256, resolve_checkpoint
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from benchmark import (
@@ -157,8 +157,8 @@ class _AdapterClassifier(ClassifierMixin, BaseEstimator):
         return self.classes_[probabilities.argmax(axis=1)]
 
 
-class _BF16NanoKumoClassifier(NanoKumoClassifier):
-    """Run NanoKumoClassifier under CUDA bfloat16 autocast to match benchmark.py and adapters."""
+class _BF16NanoKumoTabularClassifier(NanoKumoTabularClassifier):
+    """Run NanoKumoTabularClassifier under CUDA bfloat16 autocast to match benchmark.py and adapters."""
 
     @torch.inference_mode()
     def predict_proba(self, X):
@@ -178,7 +178,7 @@ def create_model(task: str):
     device = os.environ["NANOKUMO_TBB_DEVICE"]
     query_batch_size = int(os.environ["NANOKUMO_TBB_QUERY_BATCH_SIZE"])
     if kind == "nanokumo":
-        return _BF16NanoKumoClassifier(checkpoint, device, query_batch_size)
+        return _BF16NanoKumoTabularClassifier(checkpoint, device, query_batch_size)
     assert kind in ("nanotabpfn", "nanotabicl"), f"Unsupported model kind: {kind}"
     return _AdapterClassifier(
         kind, checkpoint, os.environ["NANOKUMO_TBB_MODEL_FILE"], device, query_batch_size

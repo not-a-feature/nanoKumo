@@ -1,6 +1,6 @@
 [project]
-name = "nanokumo"
-version = "0.1.1"
+name = "nanokumotabular"
+version = "0.1.0"
 description = "A small PyTorch implementation of Kumo Tabular for in-context classification"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,9 +12,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/not-a-feature/nanoKumo"
-Repository = "https://github.com/not-a-feature/nanoKumo"
-Issues = "https://github.com/not-a-feature/nanoKumo/issues"
+Homepage = "https://github.com/not-a-feature/nanoKumoTabular"
+Repository = "https://github.com/not-a-feature/nanoKumoTabular"
+Issues = "https://github.com/not-a-feature/nanoKumoTabular/issues"
 
 [project.optional-dependencies]
 train = ["h5py>=3.12", "torch>=2.9,<3", "tyro>=0.9"]

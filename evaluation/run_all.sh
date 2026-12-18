@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# End-to-end benchmark pipeline for nanoKumo (TabArena-Lite v0.1 + TabBench-Bio cap_2000_n100).
+# End-to-end benchmark pipeline for nanoKumoTabular (TabArena-Lite v0.1 + TabBench-Bio cap_2000_n100).
 # Usage:
 #   OUT=/path/to/run UPSTREAM=/path/to/upstream \
 #     PFN_FILE=/path/to/nanoTabPFN/model.py ICL_FILE=/path/to/nanoTabICL/model.py \

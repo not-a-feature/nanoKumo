@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="nanoKumo cube">
-<title>nanoKumo cube</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="nanoKumoTabular cube">
+<title>nanoKumoTabular cube</title>
 <g transform="translate(32 27.5)">
 <polygon fill="rgb(89.445496%, 90.232849%, 88.056946%)" points="0,-5.1 8.7,0 0,5.1 -8.7,0"/>
 <polygon fill="rgb(74.169922%, 75.350952%, 72.088623%)" points="-8.7,0 0,5.1 0,14.1 -8.7,9"/>

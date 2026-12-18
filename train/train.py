@@ -12,7 +12,7 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 import tyro
 
-from nanokumo import NanoKumo
+from nanokumotabular import NanoKumoTabular
 
 SIZES = {
     "small": {
@@ -183,7 +183,7 @@ def train(
     warmup: int = 250,
     seed: int = 0,
     device: str = "cpu",
-    output: Path = Path("nanokumo.pt"),
+    output: Path = Path("nanokumotabular.pt"),
     classes: int = MAX_CLASSES,
     width: int | None = None,
     num_heads: int | None = None,
@@ -195,7 +195,7 @@ def train(
     icl_width: int | None = None,
     icl_heads: int | None = None,
 ) -> None:
-    """Train nanoKumo with Muon on a pre-built HDF5 training bank.
+    """Train nanoKumoTabular with Muon on a pre-built HDF5 training bank.
 
     Args:
         bank: Path to a `training.h5` file built by `evaluation/prepare_published_priors.py`.
@@ -255,7 +255,7 @@ def train(
 
         model_kwargs = {"num_classes": classes, **SIZES[size]}
         model_kwargs.update((name, config[name]) for name in SIZES[size] if config[name] is not None)
-        model = NanoKumo(**model_kwargs).to(torch_device)
+        model = NanoKumoTabular(**model_kwargs).to(torch_device)
         optimizers = build_optimizers(model, lr)
         schedule = cosine_warmup_lambda(total_steps, warmup)
         schedulers = [

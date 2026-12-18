@@ -7,8 +7,8 @@ import openml
 import torch
 from sklearn.metrics import log_loss, roc_auc_score
 
-from nanokumo.classifier import NanoKumoClassifier
-from nanokumo.model import resolve_checkpoint
+from nanokumotabular.classifier import NanoKumoTabularClassifier
+from nanokumotabular.model import resolve_checkpoint
 
 
 def subsample_support(train: np.ndarray, y, max_support: int, seed: int) -> np.ndarray:
@@ -24,7 +24,7 @@ def subsample_support(train: np.ndarray, y, max_support: int, seed: int) -> np.n
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Evaluate a nanoKumo checkpoint on TabArena-Lite v0.1"
+        description="Evaluate a nanoKumoTabular checkpoint on TabArena-Lite v0.1"
     )
     parser.add_argument("--checkpoint", default="m")
     parser.add_argument("--output", required=True, type=Path)
@@ -67,7 +67,7 @@ def main() -> None:
                     target=task.target_name, dataset_format="dataframe"
                 )
                 selected = subsample_support(train, y, args.max_support, args.seed)
-                estimator = NanoKumoClassifier(
+                estimator = NanoKumoTabularClassifier(
                     checkpoint, args.device, args.query_batch_size
                 )
                 estimator.fit(X.iloc[selected], y.iloc[selected])

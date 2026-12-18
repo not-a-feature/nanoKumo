@@ -1,33 +1,33 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/not-a-feature/nanoKumo/main/assets/nanokumo.svg" alt="nanoKumo cube logo" width="125">
+  <img src="https://raw.githubusercontent.com/not-a-feature/nanoKumoTabular/main/assets/nanokumotabular.svg" alt="nanoKumoTabular cube logo" width="125">
 </p>
 
-<h1 align="center">nanoKumo</h1>
+<h1 align="center">nanoKumoTabular</h1>
 
 A small PyTorch implementation of NVIDIA Kumo Tabular for in-context classification. Given a table with labeled support rows, the model predicts the labels of its query rows in one pass.
 
 ## Installation
 
-nanoKumo requires Python 3.11 or later and PyTorch `>=2.4,<3` (training requires PyTorch `>=2.9,<3`). Install from PyPI:
+nanoKumoTabular requires Python 3.11 or later and PyTorch `>=2.4,<3` (training requires PyTorch `>=2.9,<3`). Install from PyPI:
 
 ```bash
-pip install nanokumo
+pip install nanokumotabular
 ```
 
 To install directly from GitHub, run the following command:
 
 ```sh
-python -m pip install "nanokumo @ git+https://github.com/not-a-feature/nanoKumo.git"
+python -m pip install "nanokumotabular @ git+https://github.com/not-a-feature/nanoKumoTabular.git"
 ```
 
 ## Classify a table
 
-Use `NanoKumoClassifier` with a release preset (`"s"`, `"m"`, or `"l"`) or a local checkpoint. Fit on labeled support rows, then predict classes or probabilities for query rows.
+Use `NanoKumoTabularClassifier` with a release preset (`"s"`, `"m"`, or `"l"`) or a local checkpoint. Fit on labeled support rows, then predict classes or probabilities for query rows.
 
 ```python
-from nanokumo import NanoKumoClassifier
+from nanokumotabular import NanoKumoTabularClassifier
 
-model = NanoKumoClassifier(model="m", device="cpu")
+model = NanoKumoTabularClassifier(model="m", device="cpu")
 model.fit(X_train, y_train)
 probabilities = model.predict_proba(X_test)
 predictions = model.predict(X_test)
@@ -35,22 +35,22 @@ predictions = model.predict(X_test)
 
 ## Train
 
-Install the training dependencies, prepare an HDF5 training bank with [`evaluation/prepare_published_priors.py`](https://github.com/not-a-feature/nanoKumo/blob/main/evaluation/prepare_published_priors.py), and run [`train/train.py`](https://github.com/not-a-feature/nanoKumo/blob/main/train/train.py):
+Install the training dependencies, prepare an HDF5 training bank with [`evaluation/prepare_published_priors.py`](https://github.com/not-a-feature/nanoKumoTabular/blob/main/evaluation/prepare_published_priors.py), and run [`train/train.py`](https://github.com/not-a-feature/nanoKumoTabular/blob/main/train/train.py):
 
 ```sh
 python -m pip install ".[train]"
 python evaluation/prepare_published_priors.py --source kumo-stage1 --out banks/kumo-stage1 --upstream /path/to/upstream
-python train/train.py --bank banks/kumo-stage1/training.h5 --steps 100 --warmup 20 --output nanokumo.pt
+python train/train.py --bank banks/kumo-stage1/training.h5 --steps 100 --warmup 20 --output nanokumotabular.pt
 ```
 
-[`evaluation/prepare_published_priors.py`](https://github.com/not-a-feature/nanoKumo/blob/main/evaluation/prepare_published_priors.py) builds deterministic HDF5 banks (`1,024` rows, `2–100` mixed numeric/categorical features, `0.3–0.9` support fraction, `2–10` classes) from:
+[`evaluation/prepare_published_priors.py`](https://github.com/not-a-feature/nanoKumoTabular/blob/main/evaluation/prepare_published_priors.py) builds deterministic HDF5 banks (`1,024` rows, `2–100` mixed numeric/categorical features, `0.3–0.9` support fraction, `2–10` classes) from:
 
-- `kumo-stage1` (used for all three nanoKumo sizes): `train/kumo/tabular/prior.py` and `train/kumo/tabular/loader.py` from [`NVIDIA/structured-data-models`](https://github.com/NVIDIA/structured-data-models) (placed under `<upstream>/kumo/prior.py` and `<upstream>/kumo/loader.py`; requires `sdm` installed in the bank-generation Python environment).
+- `kumo-stage1` (used for all three nanoKumoTabular sizes): `train/kumo/tabular/prior.py` and `train/kumo/tabular/loader.py` from [`NVIDIA/structured-data-models`](https://github.com/NVIDIA/structured-data-models) (placed under `<upstream>/kumo/prior.py` and `<upstream>/kumo/loader.py`; requires `sdm` installed in the bank-generation Python environment).
 - `nanotabicl` (used for both nanoTabPFN and nanoTabICL): `prior.py` from [`soda-inria/nanotabicl`](https://github.com/soda-inria/nanotabicl) (placed at `<upstream>/nanotabicl-prior.py`).
 
 Each batch is standardized using `float64` support statistics, with a scale of `1.0` for constant or all-missing support columns, and clipped to `[-100, 100]`. Training optimizes models with Muon at peak learning rate `3e-4`, weight decay `0.1`, linear warmup, and cosine decay.
 
-Select `--size small` (`width=32`, 2 table layers, 2 ICL layers, 32 inducing points, 16 frequencies), `--size medium` (`width=64`, 2 table layers, 3 ICL layers, 64 inducing points, 16 frequencies), or `--size large` (`width=96`, 4 table layers, 4 ICL layers, 128 inducing points, 16 frequencies, `icl_width=384`) for standalone nanoKumo training.
+Select `--size small` (`width=32`, 2 table layers, 2 ICL layers, 32 inducing points, 16 frequencies), `--size medium` (`width=64`, 2 table layers, 3 ICL layers, 64 inducing points, 16 frequencies), or `--size large` (`width=96`, 4 table layers, 4 ICL layers, 128 inducing points, 16 frequencies, `icl_width=384`) for standalone nanoKumoTabular training.
 
 ```sh
 python train/train.py --bank banks/kumo-stage1/training.h5 --size medium \
@@ -61,13 +61,13 @@ Each checkpoint atomically saves model weights, `model_kwargs`, training config,
 
 ## PyTorch interface
 
-Pass a preset name (`"s"`, `"m"`, or `"l"`; default `"m"`) or a local checkpoint path to `NanoKumo.from_checkpoint`.
+Pass a preset name (`"s"`, `"m"`, or `"l"`; default `"m"`) or a local checkpoint path to `NanoKumoTabular.from_checkpoint`.
 
 ```python
 import torch
-from nanokumo import NanoKumo
+from nanokumotabular import NanoKumoTabular
 
-model = NanoKumo.from_checkpoint("m")
+model = NanoKumoTabular.from_checkpoint("m")
 
 x = torch.randn(1, 48, 8)  # 32 support + 16 query rows, 8 features
 y_support = torch.randint(0, model.num_classes, (1, 32))
@@ -79,17 +79,17 @@ The model takes floating-point features `x[B, S+Q, C]` matching the model's dtyp
 
 ## Architecture
 
-nanoKumo embeds groups of cells with learned sine and cosine features and adds support label embeddings. It alternates column attention through learned inducing tokens with row attention using learned readout tokens. The in-context layers use only labeled support rows as attention keys and values, allowing the model to predict all query labels in one forward pass.
+nanoKumoTabular embeds groups of cells with learned sine and cosine features and adds support label embeddings. It alternates column attention through learned inducing tokens with row attention using learned readout tokens. The in-context layers use only labeled support rows as attention keys and values, allowing the model to predict all query labels in one forward pass.
 
 [Kumo Tabular report](https://arxiv.org/html/2611.23001v1#S2) · [Reference model](https://github.com/NVIDIA/structured-data-models/tree/main/sdm/models/kumo/tabular)
 
 ## Evaluation
 
-Run a checkpoint or release preset on TabArena-Lite v0.1 with [`evaluation/evaluate.py`](https://github.com/not-a-feature/nanoKumo/blob/main/evaluation/evaluate.py). The runner reports ROC AUC for binary tasks and log loss for multiclass tasks.
+Run a checkpoint or release preset on TabArena-Lite v0.1 with [`evaluation/evaluate.py`](https://github.com/not-a-feature/nanoKumoTabular/blob/main/evaluation/evaluate.py). The runner reports ROC AUC for binary tasks and log loss for multiclass tasks.
 
 ```sh
 python -m pip install ".[eval]"
 python evaluation/evaluate.py --checkpoint m --output tabarena-lite.jsonl
 ```
 
-For the full benchmark, including TabBench-Bio and scaling experiments, use [`evaluation/run_all.sh`](https://github.com/not-a-feature/nanoKumo/blob/main/evaluation/run_all.sh). Install `.[train,eval]`, `tabbench-bio`, and `matplotlib` in `PYTHON`, and `sdm` and `.[train]` in `SDM_PYTHON`.
+For the full benchmark, including TabBench-Bio and scaling experiments, use [`evaluation/run_all.sh`](https://github.com/not-a-feature/nanoKumoTabular/blob/main/evaluation/run_all.sh). Install `.[train,eval]`, `tabbench-bio`, and `matplotlib` in `PYTHON`, and `sdm` and `.[train]` in `SDM_PYTHON`.

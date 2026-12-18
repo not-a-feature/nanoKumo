@@ -15,7 +15,7 @@ import numpy as np
 import torch
 from torch import Tensor
 
-from nanokumo.model import _sha256
+from nanokumotabular.model import _sha256
 
 PRIOR_SOURCES = ("nanotabicl", "kumo-stage1")
 ROWS = 1024

@@ -22,8 +22,8 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from nanokumo.classifier import _fit_preprocess
-from nanokumo.model import NanoKumo, _sha256
+from nanokumotabular.classifier import _fit_preprocess
+from nanokumotabular.model import NanoKumoTabular, _sha256
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from evaluation.evaluate import subsample_support
@@ -151,7 +151,7 @@ def _model_source(name: str, pfn_file: Path, icl_file: Path) -> Path:
         return pfn_file
     if name == "nanotabicl":
         return icl_file
-    return Path(inspect.getfile(NanoKumo))
+    return Path(inspect.getfile(NanoKumoTabular))
 
 
 def _build_model(name: str, pfn_file: Path, icl_file: Path) -> nn.Module:
@@ -160,7 +160,7 @@ def _build_model(name: str, pfn_file: Path, icl_file: Path) -> nn.Module:
     if name == "nanotabicl":
         return _ICLAdapter(icl_file, ICL_MODEL_KWARGS)
     size = name.removeprefix("nanokumo-")
-    return NanoKumo(num_classes=MAX_CLASSES, **SIZES[size])
+    return NanoKumoTabular(num_classes=MAX_CLASSES, **SIZES[size])
 
 
 def _preprocess_fold(frame_train, frame_query) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -734,7 +734,7 @@ def cmd_scaling(args: argparse.Namespace) -> None:
 
 
 def _unpruned_gradients(
-    model: NanoKumo,
+    model: NanoKumoTabular,
     x: torch.Tensor,
     y_support: torch.Tensor,
     y_query: torch.Tensor,
@@ -808,7 +808,7 @@ def _unpruned_gradients(
     return logits.detach(), grads
 
 
-def _verify_tokenizer_edge_cases(model: NanoKumo, device: torch.device) -> None:
+def _verify_tokenizer_edge_cases(model: NanoKumoTabular, device: torch.device) -> None:
     """Verify factored dual Fourier parity across small C, heterogeneous masks, and all-missing columns."""
     with torch.inference_mode():
         for columns in (1, 2, 3):
@@ -873,7 +873,7 @@ def cmd_invariants(args: argparse.Namespace) -> None:
     results = {}
     bf16_supported = device.type == "cpu" or _supports_bf16(device)
     for size in SIZES:
-        model = NanoKumo(num_classes=MAX_CLASSES, **SIZES[size]).to(device).eval()
+        model = NanoKumoTabular(num_classes=MAX_CLASSES, **SIZES[size]).to(device).eval()
         # Activate zero-initialized residual projections so attention paths contribute.
         with torch.no_grad():
             for block in (*model.column_read, *model.column_write, *model.row_mix, *model.icl):

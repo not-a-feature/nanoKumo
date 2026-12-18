@@ -19,7 +19,7 @@ from evaluation.benchmark import (
     _build_model,
     _supports_bf16,
 )
-from nanokumo.model import _sha256
+from nanokumotabular.model import _sha256
 from train.train import load_bank_batch
 
 
